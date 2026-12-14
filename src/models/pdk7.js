@@ -60,6 +60,8 @@ export function buildPDK(v){
     positions:['P','R','N','1','2','3','4','5','6','7'],ratio:p=>RAT[p],ratioAbs:p=>Math.abs(RAT[p]),get fdS(){return -fd()},solve,selector:false,lockG:'',
     inName:'Inner shaft (K1)',inKey:'IN1',midName:'Outer shaft (K2)',midKey:'IN2',outName:'Output shaft',outKey:'O',
     elements:[{id:'K1',name:'K1 (odd)'},{id:'K2',name:'K2 (even/R)'}],apply:AP,
+    flowPaths:st=>{const p=st.pos;if(!isDrive(p))return[];
+      return[['fly',AP[p][0],odd.includes(p)?'in1':'in2','dg'+p,...(p==='R'?['ri']:[]),'g'+p,syncOf(p),'out','pin','ring','axL'],['ring','axR']]},
     flowParts:p=>isDrive(p)?['fly',AP[p][0],odd.includes(p)?'in1':'in2','dg'+p,'g'+p,syncOf(p),'out','pin','ring','axL','axR',...(p==='R'?['ri']:[])]:p==='P'?['fly','park','pawl']:['fly'],flow,
     chart:{cols:['K1','K2','Pre-selected'],rows:Object.fromEntries(['P','R','N','1','2','3','4','5','6','7'].map(p=>[p,[AP[p].includes('K1')?'●':'',AP[p].includes('K2')?'●':'',presel(p).map(g=>g==='R'?'R':g).join(' + ')]]))},
     clutchText:st=>`K1 ${Math.round((st.press.K1||0)*100)}% · K2 ${Math.round((st.press.K2||0)*100)}% · ready: ${presel(st.pos).map(posTag).join(', ')}`,

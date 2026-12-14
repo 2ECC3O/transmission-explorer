@@ -95,6 +95,13 @@ export function buildRenault(v){
       if(ice==='0')return{steps:['Battery','E-motor',`Motor ${ev} gear`,'I3 dog','Traction shaft','Final drive','Driveshafts'],key:['E-motor','I3 dog'],note:'All-electric. The car always pulls away like this; the engine is stopped and disconnected because both of its dog clutches are open.'};
       const path=ice==='1'||ice==='3'?['Engine','I1 dog','Idler',`Motor ${ev} gear`,'I3 dog']:['Engine',`Engine ${ice==='2'?'2nd':'4th'} gear`,'I2 dog'];
       return{steps:[...path,'+ E-motor','Traction shaft','Final drive','Driveshafts'],key:['I1 dog','I2 dog','+ E-motor'],note:ice==='1'||ice==='3'?`Engine ${ice==='1'?'1st':'3rd'} has no gear of its own: I1 couples the engine to the e-motor shaft, so engine and motor share the motor's ${ev} gear. That's why it can only be used together with that motor gear.`:`The engine drives through its own ${ice==='2'?'2nd':'4th'} gear while the e-motor adds torque through its ${ev} gear. Two separate paths, two ratios, added together on the traction shaft.`}},
+    flowPaths:st=>{if(!isDrive(st.pos))return[];const o=['oshaft','fp','fring','diff','axL'],m2=st.ev==='2',mg=[m2?'m2':'m1',m2?'gm2':'gm1'];
+      const ev=['em','mshaft',...mg,'I3',...o],P=[];
+      if(st.sync)return[ev,['hsg','hshaft','hg','eh','eshaft','damper'],['diff','axR']];
+      if(st.ice==='1'||st.ice==='3')P.push(['damper','eshaft','I1','ce','ci','cm','mshaft',...mg,'I3',...o],['em','mshaft']);
+      else if(st.ice==='2'||st.ice==='4')P.push(['damper','eshaft',st.ice==='2'?'e2':'e4',st.ice==='2'?'g2':'g4','I2',...o],['em','mshaft',...mg,'I3','oshaft']);
+      else P.push(ev);
+      return[...P,['diff','axR']]},
     flowParts:st=>{if(!isDrive(st.pos))return st.pos==='P'?['park','pawl']:[];const p=['oshaft','fp','fring','diff','axL','axR','em','mshaft','I3',st.ev==='2'?'m2':'m1',st.ev==='2'?'gm2':'gm1'];
       if(st.sync)p.push('hsg','hshaft','eh','hg','eshaft','damper');
       if(st.ice==='1'||st.ice==='3')p.push('damper','eshaft','I1','ce','ci','cm');if(st.ice==='2'||st.ice==='4')p.push('damper','eshaft','I2',st.ice==='2'?'e2':'e4',st.ice==='2'?'g2':'g4');return p},

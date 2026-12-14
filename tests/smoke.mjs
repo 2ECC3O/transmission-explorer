@@ -22,10 +22,14 @@ for(const [k,mode,top] of [['ehev','S+ Shift',8],['cvt','7-step',7]]){await load
 await load('etech');
 for(const [f,spd,ice] of [['E2',60,'2'],['E1+M1',40,'1'],['E4',100,'4'],['EV2',90,'0']]){const [r]=await pg.evaluate(([f,spd])=>{const v=__tx.VL,m=v.model,st=v.st;st.pos='D';st.force=f;const sh=+document.getElementById('sS').value;for(let i=0;i<400;i++)m.update(v,st,.05,{v:spd,thr:.7},sh);return[{ice:st.ice}]},[f,spd]);
   check(r.ice===ice,`etech ${f} at ${spd} km/h → engine gear ${r.ice}`)}
-// the flow arrow: every drive position in every mode gives a path, and every part id on it exists
-for(const k of ['aisin8','zf8','zf9','f10','zf8p','aisin8p']){await load(k);
-  const bad=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,out=new Set();for(const f of ['Auto','EV','Engine'])for(const p of m.positions.filter(x=>!'PN'.includes(x))){
-    const ps=m.flowPaths({...v.st,pos:p,force:f});if(!ps.length)out.add(p+'/'+f+': no path');for(const id of ps.flat())if(!v.parts[id])out.add(p+'/'+f+': '+id)}return[...out]});
-  check(!bad.length,`${k} flow arrow paths${bad.length?' '+bad.slice(0,4).join(', '):''}`)}
+// the flow arrow: every state of every model gives a path, and every part id on it exists
+const VAR={ths:[{E:0},{E:1500,w:{MG1:5}},{E:1500,w:{MG1:-5}}],ehev:['EV','Hybrid','Engine'].map(md=>({md})),cvt:[{pos:'D'},{pos:'R'}],
+  etech:[...[0,1,2,3,4].flatMap(ice=>['1','2'].map(ev=>({ice:String(ice),ev}))),{sync:true,ice:'1',ev:'1'}]};
+for(const k of ['honda5','aisin8','zf8','zf9','f10','pdk7','zf8p','aisin8p','ths','ehev','cvt','etech']){await load(k);
+  const bad=await pg.evaluate(([VAR])=>{const v=__tx.VL,m=v.model,out=new Set(),chk=(st,tag)=>{const ps=m.flowPaths(st);if(!ps.length)out.add(tag+': no path');for(const id of ps.flat())if(!v.parts[id])out.add(tag+': '+id)};
+    if(m.fam==='cont')for(const x of VAR||[{}])chk({...v.st,pos:'D',...x,w:{...v.st.w,...x.w}},'D '+JSON.stringify(x));
+    else for(const f of ['Auto','EV','Engine'])for(const p of m.positions.filter(x=>!'PN'.includes(x)))chk({...v.st,pos:p,force:f},p+'/'+f);
+    return[...out]},[VAR[k]]);
+  check(!bad.length,`${k} flow arrow paths${bad.length?' '+bad.slice(0,5).join(', '):''}`)}
 check(!errs.length,'no page errors '+errs.slice(0,3).join(' | '));
 await b.close();srv.close();process.exit(fail?1:0);

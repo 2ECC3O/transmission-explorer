@@ -68,6 +68,10 @@ export function buildHonda(v){
     inName:'Mainshaft',inKey:'M',midName:'Secondary shaft',midKey:'S',outName:'Countershaft',outKey:'C',
     elements:[{id:'cl1',name:'1st clutch'},{id:'cl2',name:'2nd clutch'},{id:'cl3',name:'3rd clutch'},{id:'cl4',name:'4th clutch'},{id:'cl5',name:'5th clutch'}],
     apply:{P:[],N:[],R:['cl4'],1:['cl1'],2:['cl2'],3:['cl3'],4:['cl4'],5:['cl5']},
+    flowPaths:st=>{const p=st.pos;if(!isDrive(p))return[];
+      const h=['turbine','M'],o=['C','fd','ring','diff','axL'],i=['mIdl','iIdl','sIdl','S'];
+      const mid='123'.includes(p)?[...i,...FS[p]]:p==='R'?['cl4','m4','mRev','ri','cRev']:FS[p].slice(0,3);
+      return[[...h,...mid,...o],['diff','axR']]},
     flowParts:p=>{const a=[...base];if('123NP'.includes(p))a.push(...idl);if(FS[p])a.push(...FS[p]);if(isDrive(p))a.push(...out);if(p==='P')a.push('park','pawl','C');return a},
     flow:{P:T(idlS,[],'No clutch is applied, so the countershaft gets no drive. The park pawl sits in the park gear and holds the countershaft, and with it the wheels.'),
       N:T(idlS,[],'The mainshaft and secondary shaft spin but no clutch is applied, so their gears idle and the countershaft stays still.'),
