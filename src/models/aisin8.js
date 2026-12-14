@@ -114,7 +114,12 @@ export function buildAisin(v){
         6:[[...h,'C2','ravC',...o],['inshaft','C4','S2','ravC']],
         7:[[...h,'C2','ravC',...o],['inshaft','front','C3','S2','ravC']],
         8:[[...h,'C2','ravC',...o]]};
-      return[...R[p],['diff','axR']]},
+      // name which member of each planetary set carries the torque, so the arrow gets sun, carrier and ring lanes
+      const lane=ids=>ids.flatMap((id,i)=>{const q=ids[i-1],n=ids[i+1];
+        if(id==='front')return q==='inshaft'?['front:c:I','front:r:F']:['front:r:F'];
+        if(id==='ravC')return[q==='C2'?'ravC:c:C':'ravC:s:'+q,...(n==='ravR'?['ravC:r:R']:[])];
+        return[id]});
+      return[...R[p].map(lane),['diff','axR']]},
     flowParts:p=>[...base,...(isDrive(p)?FS[p].concat(out):p==='P'?['front','park','pawl','CT']:['front'])],
     flow:{P:T(['Converter','Input shaft','Front planetary'],[],'No clutch is applied, so the Ravigneaux set is free and the ring gets no drive. The park pawl locks the counter shaft, and with it the wheels.'),
       N:T(['Converter','Input shaft','Front planetary'],[],'The front planetary turns, but with no clutch applied the Ravigneaux set has nothing driving it, so the output stays still.'),
