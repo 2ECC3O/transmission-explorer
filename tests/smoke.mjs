@@ -5,7 +5,7 @@ const srv=await createServer({logLevel:'silent',server:{port:8765,strictPort:tru
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:1300,height:860}});const errs=[];pg.on('pageerror',e=>errs.push(String(e)));
 const RATIOS={honda5:{1:2.652,5:.566,R:2},aisin8:{1:5.241,8:.672,R:4},zf8:{1:4.714,8:.667,R:3.317},zf9:{1:4.7,9:.479,R:3.805},pdk7:{1:3.913,7:.621,R:3.55},
-  f10:{1:4.696,7:1,10:.636,R:4.866}};
+  f10:{1:4.696,7:1,10:.636,R:4.866},zf8p:{1:4.714,8:.667,R:3.317},aisin8p:{1:5.241,8:.672,R:4}};
 let fail=0;const check=(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok)fail++};
 const load=async k=>{await pg.goto('http://localhost:8765/#'+k);await pg.waitForFunction(()=>window.__tx?.VL?.model);await pg.waitForTimeout(800)};
 for(const [k,want] of Object.entries(RATIOS)){await load(k);
@@ -22,5 +22,10 @@ for(const [k,mode,top] of [['ehev','S+ Shift',8],['cvt','7-step',7]]){await load
 await load('etech');
 for(const [f,spd,ice] of [['E2',60,'2'],['E1+M1',40,'1'],['E4',100,'4'],['EV2',90,'0']]){const [r]=await pg.evaluate(([f,spd])=>{const v=__tx.VL,m=v.model,st=v.st;st.pos='D';st.force=f;const sh=+document.getElementById('sS').value;for(let i=0;i<400;i++)m.update(v,st,.05,{v:spd,thr:.7},sh);return[{ice:st.ice}]},[f,spd]);
   check(r.ice===ice,`etech ${f} at ${spd} km/h → engine gear ${r.ice}`)}
+// the flow arrow: every drive position in every mode gives a path, and every part id on it exists
+for(const k of ['aisin8','zf8','zf9','f10','zf8p','aisin8p']){await load(k);
+  const bad=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,out=new Set();for(const f of ['Auto','EV','Engine'])for(const p of m.positions.filter(x=>!'PN'.includes(x))){
+    const ps=m.flowPaths({...v.st,pos:p,force:f});if(!ps.length)out.add(p+'/'+f+': no path');for(const id of ps.flat())if(!v.parts[id])out.add(p+'/'+f+': '+id)}return[...out]});
+  check(!bad.length,`${k} flow arrow paths${bad.length?' '+bad.slice(0,4).join(', '):''}`)}
 check(!errs.length,'no page errors '+errs.slice(0,3).join(' | '));
 await b.close();srv.close();process.exit(fail?1:0);

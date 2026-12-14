@@ -1,11 +1,12 @@
 import {buildHonda} from './honda5.js';
 import {buildAisin} from './aisin8.js';
-import {buildZF8, buildZF9, buildF10} from './planetary.js';
+import {buildAisinPHEV} from './aisin8p.js';
+import {buildZF8, buildZF8p, buildZF9, buildF10} from './planetary.js';
 import {buildPDK} from './pdk7.js';
 import {buildTHS} from './ths.js';
 import {buildEHEV} from './ehev.js';
 import {buildCVT} from './cvt.js';
 import {buildRenault} from './etech.js';
 
-export const MODELS={f10:buildF10,etech:buildRenault,honda5:buildHonda,aisin8:buildAisin,zf8:buildZF8,zf9:buildZF9,pdk7:buildPDK,ths:buildTHS,ehev:buildEHEV,cvt:buildCVT};
-export const NAMES={honda5:'Honda 5-speed automatic',aisin8:'Aisin TG-81SC 8-speed (Volvo)',zf8:'ZF 8HP 8-speed',zf9:'ZF 9HP 9-speed',pdk7:'Porsche 7-speed PDK',ths:'Toyota e-CVT (hybrid)',ehev:'Honda e:HEV (two-motor hybrid)',cvt:'Belt CVT (Honda City)',etech:'Renault E-Tech dog box (Symbioz)',f10:'Ford 10R80 10-speed'};
+export const MODELS={f10:buildF10,etech:buildRenault,honda5:buildHonda,aisin8:buildAisin,aisin8p:buildAisinPHEV,zf8:buildZF8,zf8p:buildZF8p,zf9:buildZF9,pdk7:buildPDK,ths:buildTHS,ehev:buildEHEV,cvt:buildCVT};
+export const NAMES={honda5:'Honda 5-speed automatic',aisin8:'Aisin TG-81SC 8-speed (Volvo)',aisin8p:'Aisin 8-speed plug-in hybrid (Volvo T8 layout)',zf8:'ZF 8HP 8-speed',zf8p:'ZF 8P plug-in hybrid 8-speed',zf9:'ZF 9HP 9-speed',pdk7:'Porsche 7-speed PDK',ths:'Toyota e-CVT (hybrid)',ehev:'Honda e:HEV (two-motor hybrid)',cvt:'Belt CVT (Honda City)',etech:'Renault E-Tech dog box (Symbioz)',f10:'Ford 10R80 10-speed'};

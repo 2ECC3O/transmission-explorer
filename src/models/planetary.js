@@ -1,3 +1,4 @@
+import {spec as zf8pSpec} from './specs/zf8p.js';
 import {spec as zf8Spec} from './specs/zf8.js';
 import {spec as zf9Spec} from './specs/zf9.js';
 import {spec as f10Spec} from './specs/f10.js';
@@ -7,13 +8,13 @@ import {MAT} from '../render/materials.js';
 import {at, cyl, ringM, polar, meshPhase, ringPhase} from '../render/geometry.js';
 import {part, spin, gear, pack, converter, caseShell, addEx, shaft, axles, pawlAt} from '../render/parts.js';
 import {label} from '../render/view.js';
-import {dogPack, pumpAt, finalDrive} from './shared.js';
+import {dogPack, pumpAt, finalDrive, p2Module, motorNm} from './shared.js';
 import {planetarySolver} from '../solver.js';
 
 function buildPlanetary(v,P){
   const IN=[0,0],up=y=>new THREE.Vector3(0,y,0),exA=x=>[(x-P.mid)*.85,0,0];
-  converter(v,IN,-1.65,2.55,exA(-1.65),1);pumpAt(v,IN,.15,exA(.15));
-  shaft(v,'inshaft','Input shaft','Splined to the turbine. '+P.inDesc,IN,-1.5,P.inEnd,.24,'IN',[0,0,0],['Input shaft',P.inEnd-.4]);
+  if(P.hybrid)p2Module(v,IN,exA);else{converter(v,IN,-1.65,2.55,exA(-1.65),1);pumpAt(v,IN,.15,exA(.15))}
+  shaft(v,'inshaft','Input shaft','Splined to '+(P.hybrid?'the motor rotor':'the turbine')+'. '+P.inDesc,IN,-1.5,P.inEnd,.24,'IN',[0,0,0],['Input shaft',P.inEnd-.4]);
   const apIn=e=>Object.keys(P.ap).filter(p=>P.ap[p].includes(e)).map(p=>p==='R'?'R':p).join(', ');
   P.sets.forEach((g,i)=>{
     const id='gs'+(i+1),R=g.R||1.45,m=2*R/g.Zr,Zp=(g.Zr-g.Zs)/2,rs=g.Zs*m/2,rp=Zp*m/2,a=(g.Zs+Zp)*m/2,n=(g.Zs+g.Zr)%3===0?3:4,x=g.x,ex=exA(x);g.Zp=Zp;
@@ -58,17 +59,38 @@ function buildPlanetary(v,P){
   const RAT={};Object.keys(P.ap).forEach(p=>RAT[p]=solveP(AP[p],[['OUT',1]]).IN);
   const fd=()=>P.out==='rwd'?(v.st?.eng.fd||P.fd):65/15;
   const solve=(pos,out,T)=>{const w=isDrive(pos)?solveP(AP[pos],[['OUT',out]]):solveP([],[['IN',T],['OUT',0]]);w.T=w.IN;P.sets.forEach((g,i)=>w['p'+i]=-(w[g.s]-w[g.c])*g.Zs/g.Zp);if(P.out==='rwd')w.D=w.OUT/fd();else{w.CT=-w.OUT;w.D=w.OUT*15/65}return w};
-  const nG=P.positions.length-3,base=['cover','impeller','turbine','lockup','inshaft','pump'],outP=P.out==='rwd'?['outshaft']:['td','tn','CT','fp','fring','diff','axL','axR'];
+  const nG=P.positions.length-3,front=st=>P.hybrid?(st?.force==='EV'?['motor','inshaft']:['damper','K0','motor','inshaft']):['cover','impeller','turbine','lockup','inshaft','pump'],outP=P.out==='rwd'?['outshaft']:['td','tn','CT','fp','fring','diff','axL','axR'];
   const flow={};P.positions.forEach(p=>{const ap=AP[p];flow[p]={steps:isDrive(p)?['Converter','Input shaft',...ap.map(e=>`${e} ${P.el[e].kind.includes('brake')?'brake':'clutch'}`),'Gearsets 1–'+P.sets.length,P.out==='rwd'?'Output shaft':'Transfer gears',P.out==='rwd'?'Rear axle':'Final drive','Wheels']:['Converter','Input shaft'],
     key:ap.map(e=>`${e} ${P.el[e].kind.includes('brake')?'brake':'clutch'}`),note:isDrive(p)?(P.notes?.[p]||'')+` Elements applied: ${ap.join(', ')}. Ratio ${Math.abs(RAT[p]).toFixed(3)}:1.`:(p==='P'?'Nothing is applied and the park pawl locks the output.':'Nothing is applied, so the gearsets turn freely and the output stays still.')}});
-  return {key:P.key,fam:'step',tc:true,short:P.short,name:P.name,lede:P.lede,cam:P.cam,target:P.target,
+  return {key:P.key,fam:'step',tc:!P.hybrid,short:P.short,name:P.name,lede:P.lede,cam:P.cam,target:P.target,
     positions:P.positions,ratio:p=>RAT[p],ratioAbs:p=>Math.abs(RAT[p]),get fdS(){return fd()},solve,selector:false,lockG:P.lockG,
     inName:'Input shaft',inKey:'IN',midName:P.midName,midKey:P.midKey,outName:'Output shaft',outKey:'OUT',
     elements:Object.keys(P.el).map(id=>({id,name:`${id} ${P.el[id].kind.includes('brake')?'brake':'clutch'}`})),apply:AP,
-    flowParts:p=>[...base,...(isDrive(p)?[...AP[p],...P.sets.map((_,i)=>'gs'+(i+1)),...outP,...(P.tubes||[]).map(t=>t.id)]:p==='P'?['park','pawl']:[])],flow,
+    flowPaths:st=>{const p=st.pos;if(!isDrive(p))return[];
+      // shortest route from input to output through the applied clutches and the gearsets that are doing work (not a torque solve).
+      // Locked gearsets are only used when there is no other way through.
+      const w=solveP(AP[p],[['OUT',1]]),held=new Set(AP[p].map(e=>P.el[e]).filter(E=>E.kind.includes('brake')).map(E=>E.a)),C=[],G=[],L=[];
+      AP[p].forEach(e=>{const q=P.el[e];if(q.b)C.push([q.a,q.b,e])});
+      P.sets.forEach((g,i)=>{const m=[g.s,g.c,g.r],f=m.filter(x=>!held.has(x)),eq=m.every(x=>Math.abs(w[x]-w[m[0]])<1e-6)&&!m.some(x=>held.has(x));
+        f.forEach(x=>f.forEach(y=>x<y&&(eq?L:G).push([x,y,'gs'+(i+1)])))});
+      const route=E=>{const prev={IN:null},q=['IN'];while(q.length){const n=q.shift();if(n==='OUT')break;E.forEach(([x,y,id])=>{const o=x===n?y:y===n?x:null;if(o&&!(o in prev)&&!held.has(o)){prev[o]=[n,id];q.push(o)}})}
+        if(!('OUT' in prev))return null;const r=[];for(let n='OUT';prev[n];n=prev[n][0])r.unshift(prev[n][1]);return r};
+      const mid=route([...C,...G])||route([...C,...G,...L]);if(!mid)return[];
+      const o=P.out==='rwd'?['outshaft']:['td','tn','CT','fp','fring','diff','axL'];
+      return[[...(P.hybrid?front(st):['turbine','inshaft']),...mid,...o],...(P.out==='rwd'?[]:[['diff','axR']])]},
+    flowParts:(p,st)=>[...front(st),...(isDrive(p)?[...AP[p],...P.sets.map((_,i)=>'gs'+(i+1)),...outP,...(P.tubes||[]).map(t=>t.id)]:p==='P'?['park','pawl']:[])],flow,
     chart:{cols:Object.keys(P.el),rows:Object.fromEntries(P.positions.map(p=>[p,Object.keys(P.el).map(e=>AP[p].includes(e)?'●':'')]))},
-    steps:P.steps,note:P.note,frame(v,st){v.pawl.rotation.x=lerp(.32,0,st.pawl)}};
+    steps:P.steps,note:P.note,frame(v,st){v.pawl.rotation.x=lerp(.32,0,st.pawl);if(P.hybrid)st.press.K0=lerp(st.press.K0??1,st.force==='EV'?0:1,.15)},
+    ...(P.hybrid?{hybrid:true,modes:['Auto','EV','Engine'],engName:st=>st.force==='EV'?'Motor (input)':'Engine',engineOn:st=>st.force!=='EV',
+      motorTq:st=>st.force==='Engine'||!isDrive(st.pos)?0:motorNm(st.eng.mKW,st.eng.mNm,st.E)*Math.abs(RAT[st.pos])*Math.abs(fd()),
+      adjust(st,w){if(st.force==='EV')w.E=0},
+      clutchText:st=>st.force==='EV'?'EV · K0 open, engine stopped':st.force==='Engine'?'Engine only · K0 closed':'Hybrid · K0 closed, motor assists',
+      flowText(st){const f=flow[st.pos],ev=st.force==='EV',eo=st.force==='Engine';
+        const fr=ev?['Motor (engine off)']:eo?['Engine','K0 clutch (closed)']:['Engine + motor','K0 clutch (closed)'];
+        return{steps:isDrive(st.pos)?[...fr,...f.steps.slice(1)]:f.steps.map(x=>x==='Converter'?'Motor and K0':x),key:f.key,
+          note:(ev?'EV: K0 is open, the engine is stopped and the motor drives the input shaft. ':eo?'Engine only: K0 is closed and the motor spins freely. ':'Hybrid: K0 is closed, so engine and motor both drive the input shaft. ')+f.note}}}:{})};
 }
+export const buildZF8p=v=>buildPlanetary(v,zf8pSpec);
 export const buildZF8=v=>buildPlanetary(v,zf8Spec);
 export const buildZF9=v=>buildPlanetary(v,zf9Spec);
 export const buildF10=v=>buildPlanetary(v,f10Spec);

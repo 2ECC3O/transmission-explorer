@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {TAU} from '../util.js';
 import {Mt, MAT} from '../render/materials.js';
 import {at, cyl, ringM, meshPhase} from '../render/geometry.js';
-import {part, spin, gear} from '../render/parts.js';
+import {part, spin, gear, pack} from '../render/parts.js';
 import {label} from '../render/view.js';
 
 export const dist2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -29,3 +29,17 @@ export function finalDrive(v,CT,D,xFd,Np,Nr,ctKey,exC,exD,pre){
   gear(v,'fring','Final driven gear','Bolted to the differential case.',{N:Nr,r:Nr*m/2,c:D,x:xFd,w:.55,key:'D',hand:1,phase:meshPhase(fp,{c:D,N:Nr}),ex:exD(xFd)});
   label(v,'fring','Final drive',at(D,xFd).add(new THREE.Vector3(0,-Nr*m/2-.1,0)),exD(xFd));
 }
+
+// P2 hybrid front end that replaces the torque converter: flywheel, K0 disconnect clutch, and a motor whose rotor sits on the input shaft.
+export function p2Module(v,c,exA){
+  const fly=new THREE.Group();fly.add(ringM(2.45,.55,.28,MAT.dark(),48));
+  for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.18),MAT.piston());const h=new THREE.Group();b.position.y=2.1;h.add(b);h.rotation.x=i*TAU/8;fly.add(h)}
+  fly.position.copy(at(c,-2.9));spin(v,fly,'E');
+  part(v,'damper','Flywheel and damper','Bolted to the crankshaft. A dual-mass flywheel smooths the engine pulses before they reach the K0 clutch.',fly,{ex:exA(-2.9)});
+  label(v,'damper','Flywheel',at(c,-2.9).add(new THREE.Vector3(0,2.5,0)),exA(-2.9));
+  pack(v,'K0','K0 disconnect clutch','Joins the engine to the motor. Open: the engine is stopped and the car runs on the motor alone. Closed: the engine drives the gearbox, with or without motor assist, and the motor can charge the battery.',{c,x:-2.0,r:1.45,outer:'E',inner:'IN',hubR:.6,ex:exA(-2.0)});
+  label(v,'K0','K0 clutch',at(c,-2.0).add(new THREE.Vector3(0,-1.5,0)),exA(-2.0));
+  motorUnit(v,'motor','Electric motor (P2)','Sits where the torque converter would be, with its rotor on the input shaft. It can launch the car, add torque to the engine, start the engine through K0 and recover energy when braking.',{c,x:-.7,len:1.5,R:1.95,key:'IN',ex:exA(-.7),lab:'Electric motor',labY:-2.05});
+}
+// motor torque: constant up to its base speed, then constant power
+export const motorNm=(kW,nm,rpm)=>{const base=kW*9549/nm;return rpm<=base?nm:kW*9549/Math.max(rpm,1)};

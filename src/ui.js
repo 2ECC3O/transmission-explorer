@@ -14,13 +14,13 @@ const txOpts=sel=>sel.innerHTML=Object.entries(NAMES).map(([k,n])=>`<option valu
 [$('txSel'),$('txL'),$('txR')].forEach(txOpts);
 function fillEngines(sel,list,cur){sel.innerHTML=list.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');sel.value=cur.id}
 export function readList(v){const m=v.model,st=v.st,w=st.w;if(m.fam==='cont')return m.readouts(st);
-  const D=w.D||0;return[['Engine',fmt(st.E)],[m.inName,fmt(w[m.inKey]||0)],[m.midName,fmt(w[m.midKey]||0)],[m.outName,fmt(w[m.outKey]||0)],['Driveshafts (wheel rpm)',fmt(D)+(Math.abs(D)>1?(D>0?' fwd':' rev'):''),'big'],['Road speed, est.',(Math.abs(D)*TAU*st.eng.tyre*60/1000).toFixed(0)+' km/h'],
+  const D=w.D||0;return[[m.engName?.(st)||'Engine',fmt(st.E)],[m.inName,fmt(w[m.inKey]||0)],[m.midName,fmt(w[m.midKey]||0)],[m.outName,fmt(w[m.outKey]||0)],['Driveshafts (wheel rpm)',fmt(D)+(Math.abs(D)>1?(D>0?' fwd':' rev'):''),'big'],['Road speed, est.',(Math.abs(D)*TAU*st.eng.tyre*60/1000).toFixed(0)+' km/h'],
     ['Overall ratio',isDrive(st.pos)?(m.ratioAbs(st.pos)*Math.abs(m.fdS)).toFixed(2)+':1':'–'],['Wheel torque at full throttle, est.',isDrive(st.pos)?fmt(wheelTorque(v))+' Nm':'–','big'],[m.tc?'Torque converter':'Clutches',convText(v),'txt']]}
 export function barsList(v){const m=v.model,st=v.st;if(m.fam==='cont')return m.bars(st);
   const b=m.elements.map(e=>[e.name,st.press[e.id]||0]);if(m.tc)b.push(['Lock-up',st.lock]);if(m.selector)b.push(['Selector',st.sel,st.sel>.5?'Rev':'4th']);return b}
 function chartOf(m){if(Array.isArray(m.chart.rows))return{cols:m.chart.cols,rows:m.chart.rows};return{cols:m.chart.cols,rows:m.positions.map(p=>[posTag(p),...m.chart.rows[p]])}}
 const chartCur=v=>v.model.chart.cur?v.model.chart.cur(v.st):posTag(v.st.pos);
-const flowOf=v=>v.model.fam==='cont'?v.model.flowText(v.st):v.model.flow[v.st.pos];
+const flowOf=v=>v.model.fam==='cont'||v.model.flowText?v.model.flowText(v.st):v.model.flow[v.st.pos];
 function renderPanel(){
   const v=VL,m=v.model,st=v.st;document.body.dataset.fam=m.fam;
   $('txSel').value=m.key;fillEngines($('engSel'),ENG[m.key],st.eng);
@@ -38,6 +38,7 @@ export function updateUI(){
   const v=VL,m=v.model,st=v.st;
   document.querySelectorAll('#lever button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===st.pos));
   document.querySelectorAll('#modes button').forEach(b=>b.dataset.pd?b.hidden=!(m.paddle&&st.force===m.paddleMode):b.setAttribute('aria-pressed',(st.force||'Auto')===b.dataset.m));
+  readList(v).forEach((r,i)=>{const b=$('rd'+i);if(b)b.previousElementSibling.textContent=r[0]});
   const f=flowOf(v);$('flowH').textContent='Power flow: '+(m.fam==='cont'&&isDrive(st.pos)?st.modeTxt||posName(st.pos):posName(st.pos));
   $('flow').innerHTML=f.steps.map(s=>`<li class="${f.key.some(k=>s.includes(k))?'k':''}">${s}</li>`).join('');$('flowNote').textContent=f.note;
   const cur=chartCur(v);document.querySelectorAll('#chart tbody tr').forEach(r=>r.classList.toggle('cur',r.dataset.p===cur));

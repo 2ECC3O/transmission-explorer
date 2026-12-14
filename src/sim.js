@@ -40,9 +40,9 @@ export function sim(v,dt,shDur){
     if(s){const k2=ease(clamp((Math.min(1,s.t)-.35)/.55,0,1)),oA=s.out0,oB=isDrive(s.to)?T/m.ratio(s.to):0;out=lerp(oA,oB,k2);w=mix(m.solve(s.from,oA,T,st.sel),m.solve(s.to,oB,T,st.sel),k2)}
     else{out=isDrive(st.pos)?T/m.ratio(st.pos):0;w=m.solve(st.pos,out,T,st.sel)}}
   if(s&&s.t>=1)endShift(v);
-  st.out=out;st.T=Math.abs(T);w.E=st.E;w.ST=st.T/st.E>.85?st.T*.97:0;st.w=w;
+  st.out=out;st.T=Math.abs(T);w.E=st.E;w.ST=st.T/st.E>.85?st.T*.97:0;m.adjust?.(st,w);st.w=w;
 }
-export function wheelTorque(v){const st=v.st,m=v.model;if(m.fam==='cont')return m.wheelTq(st);if(!isDrive(st.pos))return 0;const sr=st.T/st.E,tr=m.tc&&sr<.85?lerp(2,1,sr/.85):1;return st.eng.tq(st.E)*tr*m.ratioAbs(st.pos)*Math.abs(m.fdS)}
+export function wheelTorque(v){const st=v.st,m=v.model;if(m.fam==='cont')return m.wheelTq(st);if(!isDrive(st.pos))return 0;const sr=st.T/st.E,tr=m.tc&&sr<.85?lerp(2,1,sr/.85):1;return((m.engineOn?.(st)??true?st.eng.tq(st.E)*tr*m.ratioAbs(st.pos)*Math.abs(m.fdS):0)+(m.motorTq?.(st)||0))}
 export function convText(v){const st=v.st,m=v.model;if(!m.tc)return m.clutchText(st);const sr=st.T/st.E;return st.lock>.95?'Locked up · no slip':sr<.85?`Multiplying torque · ${Math.round((1-sr)*100)}% slip`:`Coupling · ${Math.round((1-sr)*100)}% slip · stator freewheels`}
 export const nGears=m=>m.positions.length-3;
 export function autoGear(v){

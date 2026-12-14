@@ -17,6 +17,8 @@ Dhipok built this in a claude.ai chat (Dec 2026). That chat's published copy is 
 |---|---|---|---|
 | honda5 | Honda 5-speed (parallel shaft) | step | 2.652 / 1.517 / 1.037 / 0.738 / 0.566, R 2.000 |
 | aisin8 | Aisin TG-81SC (Volvo) 8-speed | step | double-pinion front set plus Ravigneaux; ratios within 0.4% |
+| zf8p | ZF 8P plug-in hybrid | step | 8HP gear train, P2 motor and K0 clutch instead of the converter; modes Auto, EV, Engine; motor and engine are illustrative |
+| aisin8p | Aisin 8-speed PHEV (Volvo T8 layout) | step | TG-81SC unchanged, starter-generator on the engine, motor on a rear e-axle drawn behind; modes Auto, EV, Engine |
 | zf8 | ZF 8HP | step | `buildPlanetary`; matches published ratios exactly |
 | zf9 | ZF 9HP | step | `buildPlanetary`; dog clutches A and F; final drive 65/15 |
 | f10 | Ford 10R80 | step | `buildPlanetary`, with an `X` intermediate drum shaft (see below) |
@@ -33,6 +35,7 @@ Dhipok built this in a claude.ai chat (Dec 2026). That chat's published copy is 
 - `util.js`: `$`, math helpers, `LS` (localStorage), gear-position text, `slow()`.
 - `render/`: `materials.js`, `geometry.js` (helical `gearGeo`, `meshPhase`/`ringPhase`), `parts.js` (`part`, `gear`, `pack`, `shaft`, `converter`, `caseShell`), `view.js` (`makeView`, labels with leader lines and drag, `applyExplode`, `applyCase`).
 - `models/`: one file per model (`honda5`, `aisin8`, `pdk7`, `ths`, `ehev`, `cvt`, `etech`). `planetary.js` is the spec-driven `buildPlanetary`; `specs/zf8.js`, `zf9.js` and `f10.js` are pure data with no three.js. `shared.js` has common sub-assemblies, `continuous.js` the helpers for cont models and `vGear` (S+ Shift virtual gears), `index.js` the `MODELS` and `NAMES` tables.
+- `render/flowArrow.js`: the big red arrow. A model gives `flowPaths(st)`, a list of ordered part-id lists, and the arrow runs a chevron tube through those parts, drawn on top. It is on for aisin8, zf8, zf9, f10, zf8p and aisin8p. Other models have no `flowPaths` yet, so no arrow. `planetary.js` finds its path by shortest route from input to output through applied clutches and working gearsets (not a torque solve); the Aisin paths are written by hand.
 - `solver.js`: least-squares Willis solver (`planetarySolver`), shared by the page and `tools/ratios.mjs`.
 - `engines.js`: `engine()` and `ENG`.
 - `sim.js` (shifts, `sim`, `autoGear`, wheel torque), `visuals.js` (per-frame flow and HUD), `views.js` (`VL`, `VR`, `loadModel`), `ui.js` (controls and panel), `compare.js` (rpm chart, ratio bars, table).
@@ -42,6 +45,9 @@ Each model builder returns a descriptor with `key, fam ('step'|'cont'), position
 Models still read some controls straight from the DOM (`$('sT')`, `$('tLU')`). That is a known coupling left from the single-file version.
 
 ## What is sourced and what is estimated
+
+- **ZF 8P.** Published: ZF's hybrid 8-speed puts a motor and a disconnect clutch in the housing where the converter was, on the 8HP gear train. Estimated: motor size (83 kW, 265 Nm), the drawn stack of flywheel, K0 and motor, and the mode strategy. The engine is not a specific car.
+- **Aisin PHEV.** The gearbox is the TG-81SC as in aisin8. The Volvo T8 layout (starter-generator on the engine, motor on the rear axle) is the published idea. Estimated: motor sizes, the 9.5:1 rear reduction, the starter-generator ratio and the rear axle drawing.
 
 Keep the in-page `note:` text honest when you change things. Each model's note says what is published and what is estimated.
 

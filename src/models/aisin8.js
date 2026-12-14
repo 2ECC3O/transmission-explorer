@@ -105,6 +105,16 @@ export function buildAisin(v){
     inName:'Input shaft',inKey:'I',midName:'Front ring (reduced)',midKey:'F',outName:'Ravigneaux ring',outKey:'R',
     elements:['C1','C2','C3','C4','B1','B2','F1'].map(id=>({id,name:id==='F1'?'F1 one-way':id[0]==='B'?id+' brake':id+' clutch'})),
     apply:AP,
+    flowPaths:st=>{const p=st.pos;if(!isDrive(p))return[];
+      const o=['ravR','cd','cn','CT','fp','fring','diff','axL'],h=['turbine','inshaft'],fr=[...h,'front'];
+      const R={R:[[...fr,'C3','S2','ravC',...o]],1:[[...fr,'C1','S3','ravC',...o]],2:[[...fr,'C1','S3','ravC',...o]],
+        3:[[...fr,'C1','S3','ravC',...o],['front','C3','S2','ravC']],
+        4:[[...fr,'C1','S3','ravC',...o],['inshaft','C4','S2','ravC']],
+        5:[[...h,'C2','ravC',...o],['inshaft','front','C1','S3','ravC']],
+        6:[[...h,'C2','ravC',...o],['inshaft','C4','S2','ravC']],
+        7:[[...h,'C2','ravC',...o],['inshaft','front','C3','S2','ravC']],
+        8:[[...h,'C2','ravC',...o]]};
+      return[...R[p],['diff','axR']]},
     flowParts:p=>[...base,...(isDrive(p)?FS[p].concat(out):p==='P'?['front','park','pawl','CT']:['front'])],
     flow:{P:T(['Converter','Input shaft','Front planetary'],[],'No clutch is applied, so the Ravigneaux set is free and the ring gets no drive. The park pawl locks the counter shaft, and with it the wheels.'),
       N:T(['Converter','Input shaft','Front planetary'],[],'The front planetary turns, but with no clutch applied the Ravigneaux set has nothing driving it, so the output stays still.'),
