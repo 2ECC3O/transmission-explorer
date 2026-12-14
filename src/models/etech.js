@@ -18,7 +18,7 @@ export function buildRenault(v){
     const ga=gear(v,idA,nA,iA,{N:Na,r:Na*m/2,c:cA,x,w:.42,key:kA,hand:1,ex:eA});gear(v,idB,nB,iB,{N:Nb,r:Nb*m/2,c:cB,x,w:.42,key:kB,hand:-1,phase:meshPhase(ga,{c:cB,N:Nb}),ex:eB});return{r:Nb/Na,Na,Nb}};
   {const d=ringM(1.9,.35,.3,MAT.dark());d.position.copy(at(E0,-1.3));spin(v,d,'E');part(v,'damper','Engine damper','The 1.8-litre engine bolts straight to this shaft. There is no clutch and no torque converter anywhere in the gearbox.',d,{ex:exE(-1.3)});label(v,'damper','Engine (no clutch)',at(E0,-1.3).add(up(1.9)),exE(-1.3))}
   shaft(v,'eshaft','Engine shaft','Carries the engine\'s own gears (2nd and 4th), the I1 dog clutch and the HSG drive gear.',E0,-1.5,5.8,.22,'E',exE(2),['Engine shaft',5.6]);
-  shaft(v,'oshaft','Traction shaft','The output shaft. Its gears ride free until dog clutch I2 or I3 locks one; the final drive pinion is on its front end.',O,-.85,5.0,.28,'O',exO(2),['Traction shaft',4.9]);
+  shaft(v,'oshaft','Traction shaft','The output shaft. Its gears ride free until dog clutch I2 or I3 locks one; the final drive pinion is on its front end.',O,-1.2,5.0,.28,'O',exO(2),['Traction shaft',4.9]);
   shaft(v,'mshaft','E-motor shaft','',MA,2.0,7.3,.25,'M',exM(4.5));shaft(v,'hshaft','HSG shaft','',HA,5.2,7.2,.2,'H',exH(6));
   const I2=mk('e2','Engine 2nd gear','Fixed to the engine shaft.',E0,'E','g2','Traction 2nd gear (engine)','Free on the traction shaft until I2 slides left.',O,'gI2',.3,2.05,exE(.3),exO(.3));
   const I4=mk('e4','Engine 4th gear','Fixed to the engine shaft.',E0,'E','g4','Traction 4th gear (engine)','Free on the traction shaft until I2 slides right.',O,'gI4',1.5,.85,exE(1.5),exO(1.5));
@@ -43,9 +43,9 @@ export function buildRenault(v){
   motorUnit(v,'hsg','HSG (high-voltage starter generator)','A 15 kW motor permanently geared to the engine. It starts the engine, charges the battery, and before every dog-clutch shift it spins the engine to exactly the speed of the gear about to engage, doing the job of a clutch and synchronisers.',{c:HA,x:6.4,len:1.1,R:.85,key:'H',ex:exH(6.4),lab:'HSG'});
   motorUnit(v,'em','E-motor (36 kW)','The main 36 kW, 205 Nm electric motor. It always pulls away on its own, drives through its own two gears, and fills the torque gap while the engine\'s dog clutches change.',{c:MA,x:6.4,len:1.6,R:1.1,key:'M',ex:exM(6.4),lab:'E-motor'});
   finalDrive(v,O,D,-.5,FDN[0],FDN[1],'O',exO,exD);axles(v,D,-3.4,5.5,-.5,exD(-.5));
-  gear(v,'park','Park gear','In P the pawl locks it.',{N:18,r:.7,c:O,x:-.15,w:.25,key:'O',hand:1,ex:exO(-.15)});
-  v.pawl=pawlAt(v,at(O,-.15).add(new THREE.Vector3(0,-1.1,-1)),exO(-.15));
-  caseShell(v,[[E0,1.9],[O,2.5],[MA,1.35],[HA,1.05],[D,2.6]],-.9,7.4,{c:E0,x0:-2,x1:-.9,r:2.1});
+  gear(v,'park','Park gear','In P the pawl locks it.',{N:18,r:.7,c:O,x:-1.0,w:.25,key:'O',hand:1,ex:exO(-1.0)});
+  v.pawl=pawlAt(v,at(O,-1.0).add(new THREE.Vector3(0,-1.1,-1)),exO(-1.0));
+  caseShell(v,[[E0,1.9],[O,2.5],[MA,1.35],[HA,1.05],[D,2.6]],-1.25,7.4,{c:E0,x0:-2,x1:-.9,r:2.1});
   const rE1=E1.r,rE2=E2.r,rI2=I2.r,rI4=I4.r,kH=eh.r;
   const OVR={1:c*rE1*FD,2:rI2*FD,3:c*rE2*FD,4:rI4*FD},EVR={1:rE1*FD,2:rE2*FD};
   const pick=(spd,thr,eng)=>{if(spd<1)return{ev:'1',ice:'0'};const w=wheelOf(spd,eng),ev=spd<70?'1':'2';if(thr<.5&&spd<50)return{ev,ice:'0'};

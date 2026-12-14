@@ -14,7 +14,7 @@ import {planetarySolver} from '../solver.js';
 function buildPlanetary(v,P){
   const IN=[0,0],up=y=>new THREE.Vector3(0,y,0),exA=x=>[(x-P.mid)*.85,0,0];
   if(P.hybrid)p2Module(v,IN,exA);else{converter(v,IN,-1.65,2.55,exA(-1.65),1);pumpAt(v,IN,.15,exA(.15))}
-  shaft(v,'inshaft','Input shaft','Splined to '+(P.hybrid?'the motor rotor':'the turbine')+'. '+P.inDesc,IN,-1.5,P.inEnd,.24,'IN',[0,0,0],['Input shaft',P.inEnd-.4]);
+  shaft(v,'inshaft','Input shaft','Splined to '+(P.hybrid?'the motor rotor':'the turbine')+'. '+P.inDesc,IN,-1.5,P.inEnd,.24,'IN',[0,3.6,0],['Input shaft',P.inEnd-.4]);
   const apIn=e=>Object.keys(P.ap).filter(p=>P.ap[p].includes(e)).map(p=>p==='R'?'R':p).join(', ');
   P.sets.forEach((g,i)=>{
     const id='gs'+(i+1),R=g.R||1.45,m=2*R/g.Zr,Zp=(g.Zr-g.Zs)/2,rs=g.Zs*m/2,rp=Zp*m/2,a=(g.Zs+Zp)*m/2,n=(g.Zs+g.Zr)%3===0?3:4,x=g.x,ex=exA(x);g.Zp=Zp;
@@ -73,8 +73,9 @@ function buildPlanetary(v,P){
       AP[p].forEach(e=>{const q=P.el[e];if(q.b)C.push([q.a,q.b,e])});
       P.sets.forEach((g,i)=>{const m=[g.s,g.c,g.r],f=m.filter(x=>!held.has(x)),eq=m.every(x=>Math.abs(w[x]-w[m[0]])<1e-6)&&!m.some(x=>held.has(x));
         f.forEach(x=>f.forEach(y=>x<y&&(eq?L:G).push([x,y,'gs'+(i+1)])))});
+      const mem=(id,k)=>{const g=P.sets[id.slice(2)-1];return id+":"+(g.s===k?"s":g.c===k?"c":"r")+":"+k};
       const route=E=>{const prev={IN:null},q=['IN'];while(q.length){const n=q.shift();if(n==='OUT')break;E.forEach(([x,y,id])=>{const o=x===n?y:y===n?x:null;if(o&&!(o in prev)&&!held.has(o)){prev[o]=[n,id];q.push(o)}})}
-        if(!('OUT' in prev))return null;const r=[];for(let n='OUT';prev[n];n=prev[n][0])r.unshift(prev[n][1]);return r};
+        if(!('OUT' in prev))return null;const r=[];for(let n='OUT';prev[n];n=prev[n][0]){const[f,id]=prev[n];r.unshift(id.startsWith('gs')?[mem(id,f),mem(id,n)]:[id])}return r.flat()};
       const mid=route([...C,...G])||route([...C,...G,...L]);if(!mid)return[];
       const o=P.out==='rwd'?['outshaft']:['td','tn','CT','fp','fring','diff','axL'];
       return[[...(P.hybrid?front(st):['turbine','inshaft']),...mid,...o],...(P.out==='rwd'?[]:[['diff','axR']])]},

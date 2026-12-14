@@ -12,7 +12,7 @@ export function buildTHS(v){
   const IN=[0,0],CT=[-2.2,-1.6],up=y=>new THREE.Vector3(0,y,0),exA=x=>[(x-1.8)*.9,0,0],exC=x=>[(x-1.8)*.5,-1.4,-3],exD=x=>[(x-1.8)*.4,-3.6,1];
   const dIC=dist2(IN,CT),mc=2*dIC/(54+55),D=toward(CT,3.0,-.8,.6);
   {const d=ringM(1.9,.35,.3,MAT.dark());d.position.copy(at(IN,-1.3));spin(v,d,'E');part(v,'damper','Engine damper','Bolted to the engine flywheel. Its springs soak up engine pulses. There is no clutch and no torque converter: the engine is always connected to the planetary carrier.',d,{ex:exA(-1.3)});label(v,'damper','Engine input',at(IN,-1.3).add(up(1.9)),exA(-1.3))}
-  shaft(v,'inshaft','Engine input shaft','Runs through the hollow MG1 rotor to the power-split carrier.',IN,-1.5,1.7,.2,'E',[0,0,0]);
+  shaft(v,'inshaft','Engine input shaft','Runs through the hollow MG1 rotor to the power-split carrier.',IN,-1.5,1.7,.2,'E',[0,3.2,0]);
   motorUnit(v,'mg1','MG1 (motor-generator 1)','Connected to the sun gear. Mostly a generator: by controlling its speed and load, the computer sets engine rpm independently of road speed. It also starts the engine. Max about 10,000 rpm.',{c:IN,x:.2,len:1.1,R:1.25,key:'MG1',ex:exA(.2),lab:'MG1'});
   const mkSet=(id,name,info,x,Zs,Zr,R,sKey,cKey,rKey,pKey,fixed)=>{const m=2*R/Zr,Zp=(Zr-Zs)/2,rs=Zs*m/2,rp=Zp*m/2,a=(Zs+Zp)*m/2,ex=exA(x);
     const sun=gear(v,id,name,info,{N:Zs,r:rs,c:IN,x,w:.4,key:sKey,mat:MAT.sun,ex});addEx(v,sun.mesh,-.5);

@@ -26,7 +26,7 @@ for(const [f,spd,ice] of [['E2',60,'2'],['E1+M1',40,'1'],['E4',100,'4'],['EV2',9
 const VAR={ths:[{E:0},{E:1500,w:{MG1:5}},{E:1500,w:{MG1:-5}}],ehev:['EV','Hybrid','Engine'].map(md=>({md})),cvt:[{pos:'D'},{pos:'R'}],
   etech:[...[0,1,2,3,4].flatMap(ice=>['1','2'].map(ev=>({ice:String(ice),ev}))),{sync:true,ice:'1',ev:'1'}]};
 for(const k of ['honda5','aisin8','zf8','zf9','f10','pdk7','zf8p','aisin8p','ths','ehev','cvt','etech']){await load(k);
-  const bad=await pg.evaluate(([VAR])=>{const v=__tx.VL,m=v.model,out=new Set(),chk=(st,tag)=>{const ps=m.flowPaths(st);if(!ps.length)out.add(tag+': no path');for(const id of ps.flat())if(!v.parts[id])out.add(tag+': '+id)};
+  const bad=await pg.evaluate(([VAR])=>{const v=__tx.VL,m=v.model,out=new Set(),chk=(st,tag)=>{const ps=m.flowPaths(st);if(!ps.length)out.add(tag+': no path');for(const raw of ps.flat()){const id=raw.split(":")[0];if(!v.parts[id])out.add(tag+': '+id)}};
     if(m.fam==='cont')for(const x of VAR||[{}])chk({...v.st,pos:'D',...x,w:{...v.st.w,...x.w}},'D '+JSON.stringify(x));
     else for(const f of ['Auto','EV','Engine'])for(const p of m.positions.filter(x=>!'PN'.includes(x)))chk({...v.st,pos:p,force:f},p+'/'+f);
     return[...out]},[VAR[k]]);

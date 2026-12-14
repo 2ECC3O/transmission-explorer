@@ -13,7 +13,7 @@ export function buildPDK(v){
   pack(v,'K2','K2 clutch (even gears)','The outer wet clutch. It joins the engine to the hollow outer input shaft, which carries the drive gears for 2nd, 4th, 6th and reverse.',{c:IN,x:-.6,r:1.75,outer:'E',inner:'IN2',hubR:1.05,ex:exA(-.6)});
   pack(v,'K1','K1 clutch (odd gears)','The inner wet clutch. It joins the engine to the solid inner input shaft, which carries the drive gears for 1st, 3rd, 5th and 7th.',{c:IN,x:-.6,r:.98,outer:'E',inner:'IN1',hubR:.3,ex:exA(-.6)});
   label(v,'K2','K2 (even)',at(IN,-.6).add(up(1.75)),exA(-.6));label(v,'K1','K1 (odd)',at(IN,-.6).add(up(-.98)),exA(-.6));
-  shaft(v,'in1','Inner input shaft','Driven by K1. Carries the drive gears for 1st, 3rd, 5th and 7th.',IN,-.6,8.4,.25,'IN1',exA(4),['Inner shaft (1-3-5-7)',8.1]);
+  shaft(v,'in1','Inner input shaft','Driven by K1. Carries the drive gears for 1st, 3rd, 5th and 7th.',IN,-.6,8.4,.25,'IN1',[(4-4.5)*.75,3.2,0],['Inner shaft (1-3-5-7)',8.1]);
   {const t=ringM(.5,.38,4.6,MAT.shaft(),32);t.position.copy(at(IN,1.7));spin(v,t,'IN2');part(v,'in2','Outer input shaft','A hollow shaft around the inner one, driven by K2. Carries the drive gears for 2nd, 4th, 6th and reverse.',t,{ex:exA(1.7)});label(v,'in2','Outer shaft (2-4-6-R)',at(IN,.6).add(up(.5)),exA(.6))}
   shaft(v,'out','Output shaft','Every driven gear rides free on this shaft until a synchroniser sleeve locks it. It runs back to the engine end, where its bevel pinion drives the differential.',O,-.25,9.3,.3,'O',exO(4.5),['Output shaft',8.9]);
   const X={2:.5,4:1.6,6:2.4,R:3.5,1:4.9,3:6.0,5:6.8,7:7.9};const D0=2.9;

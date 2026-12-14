@@ -1,64 +1,78 @@
-// A big red arrow that runs along the torque path. It is drawn on top of the parts, so you can follow it through a busy gearbox.
-// A model gives `flowPaths(st)`: a list of paths, each an ordered list of part ids. The arrow re-reads the parts' world positions
-// when the flow or the explode slider changes, so it follows the exploded view.
+// Power flow, drawn in 2D over the 3D view as many small chevrons.
+// A model gives `flowPaths(st)`: a list of paths, each an ordered list of part ids. An id can end in `:role:key`
+// (`gs2:r:R2`) to say which member of a planetary set carries the torque, so sun, carrier and ring get their own lanes.
+// Each stretch of a path moves at a speed set by the rpm of the part it runs through (st.w[key]); a held part stands still.
 import * as THREE from 'three';
 import {$} from '../util.js';
 import {S} from '../state.js';
 
-let TEX;
-const chevrons = () => TEX ||= (() => {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
-  const g = c.getContext('2d');
-  g.fillStyle = 'rgba(255,40,30,.3)'; g.fillRect(0, 0, 128, 64);
-  g.lineCap = g.lineJoin = 'round';
-  for (const [c, w] of [['#fff', 34], ['#ff1a1a', 20]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(34, 8); g.lineTo(88, 32); g.lineTo(34, 56); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-})();
+const LONG = 2.5, GAP = 26, LANE = {s: .2, c: .55, r: .92}, ROLE = {s: 'SUN', c: 'CARRIER', r: 'RING'};
+const speed = rpm => rpm < 1 ? 0 : Math.min(420, 14 * Math.pow(rpm / 50, .7)); // px per second
 
-const LONG = 2.5; // parts longer than this (shafts, drums) are entered at the x of their neighbour, so the arrow runs along them
-function station(v, id) {
+function box(v, id) {
   const p = v.parts[id]; if (!p) return null;
   const b = new THREE.Box3(); p.meshes.forEach(m => b.union(new THREE.Box3().setFromObject(m)));
-  if (b.isEmpty()) return null;
-  const c = b.getCenter(new THREE.Vector3()), len = b.max.x - b.min.x;
-  return {c, long: len > LONG, lo: b.min.x, hi: b.max.x};
+  return b.isEmpty() ? null : b;
 }
-function points(v, ids) {
-  const st = ids.map(id => station(v, id)).filter(Boolean);
-  st.forEach((s, i) => {
+function keyOf(v, id) {
+  const p = v.parts[id]; if (!p) return null;
+  const by = new Map(v.spins.map(s => [s.obj, s.key]));
+  for (const m of p.meshes) for (let o = m; o; o = o.parent) if (by.has(o)) return by.get(o);
+  return null;
+}
+// ids -> [{c: world point, key, role}]
+function stops(v, ids) {
+  const st = [];
+  ids.forEach((raw, i) => {
+    const [id, role, key] = raw.split(':'), b = box(v, id); if (!b) return;
+    const c = b.getCenter(new THREE.Vector3()), len = b.max.x - b.min.x, s = {c, key: key || keyOf(v, id), role, long: !role && len > LONG, lo: b.min.x, hi: b.max.x};
+    if (role) {
+      const Ro = (b.max.y - b.min.y) / 2, first = ids[i - 1]?.startsWith(id + ':');
+      c.y += Ro * LANE[role]; c.x += first ? .25 : -.25;
+    }
+    st.push(s);
+  });
+  st.forEach((s, i) => { // shafts and drums are entered at the x of their neighbour, so the flow runs along them
     if (!s.long) return;
     const n = st.slice(i + 1).find(q => !q.long) || st.slice(0, i).reverse().find(q => !q.long);
     if (n) s.c.x = Math.min(s.hi, Math.max(s.lo, n.c.x));
   });
   const out = [];
-  for (const s of st) if (!out.length || out[out.length - 1].distanceTo(s.c) > .05) out.push(s.c);
+  for (const s of st) if (!out.length || out[out.length - 1].c.distanceTo(s.c) > .05) out.push(s);
   return out;
 }
 
 export function makeFlowArrow(v) {
-  const g = new THREE.Group(); v.root.add(g);
-  const red = new THREE.MeshBasicMaterial({color: 0xff2a1a, depthTest: false, transparent: true});
-  const tube = new THREE.MeshBasicMaterial({map: chevrons(), depthTest: false, transparent: true});
-  const a = {sig: null, ex: -1, g};
-  const clear = () => g.children.splice(0).forEach(o => o.geometry.dispose());
-  a.update = (dt) => {
-    const on = $('tAR').checked && !!v.flowSig;
-    g.visible = on; if (!on) return;
-    if (a.sig !== v.flowSig + $('tPF').checked || Math.abs(a.ex - v.expl) > 1e-3) {
-      a.sig = v.flowSig + $('tPF').checked; a.ex = v.expl; clear();
-      for (const ids of v.model.flowPaths(v.st) || []) {
-        const pts = points(v, ids); if (pts.length < 2) continue;
-        const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), L = curve.getLength();
-        const geo = new THREE.TubeGeometry(curve, Math.max(8, Math.round(L * 14)), .26, 10, false);
-        const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * L / .9);
-        const m = new THREE.Mesh(geo, tube); m.renderOrder = 998; g.add(m);
-        const tip = curve.getPoint(1), dir = curve.getTangent(1).normalize();
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(.6, 1.2, 24), red);
-        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); cone.position.copy(tip).addScaledVector(dir, .45); cone.renderOrder = 999; g.add(cone);
+  v.stage.querySelector('.flow2d')?.remove();
+  const cv = document.createElement('canvas'); cv.className = 'flow2d'; v.stage.insertBefore(cv, v.layer);
+  const g = cv.getContext('2d'), a = {sig: null, ex: -1, paths: []}, P = new THREE.Vector3();
+  const rebuild = () => { a.paths = (v.model.flowPaths(v.st) || []).map(ids => stops(v, ids)).filter(s => s.length > 1).map(s => ({s, ph: s.map(() => 0)})) };
+  a.update = dt => {
+    const on = $('tAR').checked && !!v.flowSig; cv.style.display = on ? '' : 'none'; if (!on || !v.W) return;
+    const sig = v.flowSig + $('tPF').checked;
+    if (a.sig !== sig || Math.abs(a.ex - v.expl) > 1e-3) { a.sig = sig; a.ex = v.expl; rebuild(); }
+    const d = Math.min(2, devicePixelRatio), W = v.W * d, H = v.H * d;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, v.W, v.H); g.lineCap = g.lineJoin = 'round';
+    const w = v.st.w || {};
+    for (const p of a.paths) {
+      const xy = p.s.map(s => { P.copy(s.c).project(v.cam); return [(P.x + 1) / 2 * v.W, (1 - P.y) / 2 * v.H] });
+      const rpm = p.s.map(s => s.key != null && w[s.key] != null ? Math.abs(w[s.key]) : null);
+      const fill = rpm.map((r, i) => r ?? rpm.slice(i + 1).find(q => q != null) ?? rpm.slice(0, i).reverse().find(q => q != null) ?? 0);
+      g.beginPath(); xy.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+      g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 7; g.stroke(); g.strokeStyle = 'rgba(255,59,48,.38)'; g.lineWidth = 3.5; g.stroke();
+      for (let i = 0; i < xy.length - 1; i++) {
+        const [x0, y0] = xy[i], [x1, y1] = xy[i + 1], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 4) continue;
+        const sp = speed((fill[i] + fill[i + 1]) / 2); if (!S.paused) p.ph[i] = (p.ph[i] + sp * dt) % GAP;
+        const ux = dx / L, uy = dy / L, ang = Math.atan2(dy, dx);
+        for (let t = p.ph[i]; t < L; t += GAP) {
+          g.save(); g.translate(x0 + ux * t, y0 + uy * t); g.rotate(ang); g.beginPath(); g.moveTo(-5, -5.5); g.lineTo(2, 0); g.lineTo(-5, 5.5);
+          g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.strokeStyle = sp ? '#ff2a1a' : '#8a5b57'; g.lineWidth = 2.6; g.stroke(); g.restore();
+        }
       }
+      g.font = '10px "Courier New",monospace'; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 3;
+      p.s.forEach((s, i) => { if (s.role && p.s[i - 1]?.role !== s.role) { const [x, y] = xy[i], t = ROLE[s.role]; g.strokeText(t, x + 8, y - 6); g.fillText(t, x + 8, y - 6) } });
     }
-    if (!S.paused) tube.map.offset.x -= dt * 1.1;
   };
   return a;
 }

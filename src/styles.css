@@ -111,3 +111,5 @@ table.ch{border-collapse:collapse;width:100%;font-size:14px}
 .rat span{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .wide{grid-column:1/-1}
 @media(max-width:800px){.low{grid-template-columns:1fr}}
+
+.flow2d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}

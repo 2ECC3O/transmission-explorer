@@ -13,7 +13,7 @@ export function buildAisin(v){
   converter(v,IN,-1.65,2.55,exA(-1.65),1);
   {const p=new THREE.Group();p.add(ringM(1.75,.35,.35,MAT.dark()));for(let i=0;i<7;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(.38,.2,.2),MAT.piston());const h=new THREE.Group();t.position.y=.75;h.add(t);h.rotation.x=i*TAU/7;p.add(h)}
    p.position.copy(at(IN,.15));spin(v,p,'E');part(v,'pump','Oil pump','Driven by the converter hub at engine speed. It supplies the pressurised ATF that the valve body sends to the clutches and brakes.',p,{ex:exA(.15)});label(v,'pump','Oil pump',at(IN,.15).add(up(-1.7)),exA(.15))}
-  shaft(v,'inshaft','Input shaft','Splined to the turbine. It drives the front planetary carrier, and the drums of clutches C2 and C4 at the rear.',IN,-1.5,8.5,.24,'I',[0,0,0],['Input shaft',8.4]);
+  shaft(v,'inshaft','Input shaft','Splined to the turbine. It drives the front planetary carrier, and the drums of clutches C2 and C4 at the rear.',IN,-1.5,8.5,.24,'I',[0,3.6,0],['Input shaft',8.4]);
   // front double-pinion planetary: carrier = input, sun fixed, ring = reduced speed
   const Zf={s:37,r:76,p:17},mf=2*1.6/76,a1=(Zf.s+Zf.p)*mf/2,a2=(Zf.r-Zf.p)*mf/2,dd=Zf.p*mf,dl=Math.acos((a1*a1+a2*a2-dd*dd)/(2*a1*a2));
   const fInfo='A double-pinion planetary. Its sun is fixed to the case and the input shaft drives the carrier, so the ring always turns at about 1/1.95 of input speed. That reduced speed feeds clutches C1 and C3.';
