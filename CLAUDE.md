@@ -32,6 +32,7 @@ Dhipok built this in a claude.ai chat (Dec 2026). That chat's published copy is 
 
 `index.html` is markup only. `src/styles.css` holds the CSS. `src/main.js` is the frame loop and boot. Shared mutable state (mode, throttle, road speed, case view, paused) is the `S` object in `state.js`. `bus.js` is a tiny pub/sub: the sim emits `ui` and `rpm` and `ui.js` listens, so the sim never imports the UI.
 
+- `styles.css`: follows the Folio design system (system fonts, square 3px corners, rules instead of shadows, mono uppercase eyebrows, mono counters on sections, 5px accent top rule on panels). The colours are the page's own (dark ground, red `--atf`, orange `--atf2`, blue), not Folio's.
 - `util.js`: `$`, math helpers, `LS` (localStorage), gear-position text, `slow()`.
 - `render/`: `materials.js`, `geometry.js` (helical `gearGeo`, `meshPhase`/`ringPhase`), `parts.js` (`part`, `gear`, `pack`, `shaft`, `converter`, `caseShell`), `view.js` (`makeView`, labels with leader lines and drag, `applyExplode`, `applyCase`).
 - `models/`: one file per model (`honda5`, `aisin8`, `pdk7`, `ths`, `ehev`, `cvt`, `etech`). `planetary.js` is the spec-driven `buildPlanetary`; `specs/zf8.js`, `zf9.js` and `f10.js` are pure data with no three.js. `shared.js` has common sub-assemblies, `continuous.js` the helpers for cont models and `vGear` (S+ Shift virtual gears), `index.js` the `MODELS` and `NAMES` tables.
