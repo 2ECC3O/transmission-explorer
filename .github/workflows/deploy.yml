@@ -1,7 +1,8 @@
 # Builds with Vite and publishes dist/ to GitHub Pages.
-# Run it by hand from the Actions tab. To deploy on every push to main, add `push: {branches: [main]}` under `on:`.
+# Deploys on every push to main, or run it by hand from the Actions tab.
 name: Deploy to Pages
 on:
+  push: {branches: [main]}
   workflow_dispatch:
 permissions:
   contents: read
