@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic transmission explorer</title>
+<meta name="claude:search" content="Interactive 3D models of ten automatic transmissions: Honda 5-speed, Aisin TG-81SC 8-speed, ZF 8HP, ZF 9HP, Ford 10R80 10-speed, Porsche 7-speed PDK dual-clutch, Toyota hybrid e-CVT, Honda e:HEV, Renault E-Tech clutchless dog box and a belt CVT. Viewers explode the models, set engine rpm or road speed and throttle, watch shifts in slow motion and compare any two side by side with an rpm-versus-speed chart. It resembles a cutaway engineering diagram or gearbox simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body data-mode="explore" data-fam="step">
+
+<header class="band top">
+  <h1>Automatic transmission explorer</h1>
+  <nav class="tabs" aria-label="View"><a href="#explore" id="tabE">Explore one</a><a href="#compare" id="tabC">Side by side</a></nav>
+  <p id="lede"></p>
+</header>
+
+<main class="app">
+  <div class="stages">
+    <div class="stage" id="stL"><div class="ld">Loading 3D model…</div>
+      <div class="hud"><b class="g">D2</b><span class="n"></span><em class="m s2"></em><small class="e s2"></small></div>
+      <div class="info"><button aria-label="Close">×</button><h3></h3><p></p></div>
+      <div class="hint">Drag to orbit · drag labels to move them · click a part</div></div>
+    <div class="stage" id="stR" hidden><div class="ld">Loading 3D model…</div>
+      <div class="hud"><b class="g">D3</b><span class="n"></span><em class="m s2"></em><small class="e s2"></small></div>
+      <div class="info"><button aria-label="Close">×</button><h3></h3><p></p></div>
+      <div class="hint">Drag to orbit · drag labels to move them · click a part</div></div>
+  </div>
+  <aside id="panel">
+    <section class="s1">
+      <label class="lbl" for="txSel" style="margin-top:0">Transmission</label>
+      <select id="txSel"></select>
+      <label class="lbl" for="engSel">Engine</label>
+      <select id="engSel"></select>
+      <h2 style="margin-top:12px">Shift lever</h2>
+      <div class="lever" id="lever"></div>
+      <div class="lever modes" id="modes"></div>
+      <div class="row2"><button class="btn" id="demo">Accelerate</button><button class="btn" id="pause">Pause</button></div>
+    </section>
+    <section class="s1">
+      <h2>Live readings</h2>
+      <div class="read" id="read"></div>
+      <label class="sl fs" style="margin-top:12px"><span>Engine speed <output id="oE">1800 rpm</output></span><input id="sE" type="range" min="700" max="6500" step="10" value="1800"></label>
+      <label class="sl fc" style="margin-top:12px"><span>Road speed <output id="oVc">50 km/h</output></span><input id="sVc" type="range" min="0" max="200" step="1" value="50"></label>
+      <label class="sl fc"><span>Throttle <output id="oThr">30%</output></span><input id="sThr" type="range" min="0" max="100" step="1" value="30"></label>
+    </section>
+    <section class="s2">
+      <label class="lbl" for="txL" style="margin-top:0">Left transmission</label><select id="txL"></select>
+      <label class="lbl" for="engL">Left engine</label><select id="engL"></select>
+      <label class="lbl" for="txR">Right transmission</label><select id="txR"></select>
+      <label class="lbl" for="engR">Right engine</label><select id="engR"></select>
+      <label class="sl" style="margin-top:12px"><span>Road speed <output id="oV">60 km/h</output></span><input id="sV" type="range" min="0" max="200" step="1" value="60"></label>
+      <div class="seg" role="group" aria-label="Throttle"><button class="btn" id="thF" aria-pressed="false">Full throttle</button><button class="btn" id="thL" aria-pressed="true">Light throttle</button></div>
+      <div class="row2"><button class="btn" id="demo2">Accelerate both</button><button class="btn" id="pause2">Pause</button></div>
+      <table class="cmp" style="margin-top:12px"><thead><tr><th></th><th class="h" id="hL">Left</th><th class="a" id="hR">Right</th></tr></thead><tbody id="cmpT"></tbody></table>
+      <p class="small">Both cars run at the same road speed. Each transmission picks its own gear, ratio or hybrid mode from its own strategy.</p>
+    </section>
+    <section>
+      <label class="sl"><span>Slow motion <output id="oT">1/120×</output></span><input id="sT" type="range" min="0" max="100" value="45"></label>
+      <label class="sl"><span>Shift duration (on screen) <output id="oS">2.5 s</output></span><input id="sS" type="range" min="0.4" max="8" step="0.1" value="2.5"></label>
+      <label class="sl"><span>Exploded view <output id="oX">0%</output></span><input id="sX" type="range" min="0" max="100" value="0"></label>
+    </section>
+    <section>
+      <h2>View</h2>
+      <select id="cv" aria-label="Case view"><option value="cut">Case: cutaway</option><option value="xray">Case: x-ray</option><option value="solid">Case: solid</option><option value="off">Case: hidden</option></select>
+      <div class="tog" style="margin-top:8px">
+        <label><input type="checkbox" id="tPF" checked> Power flow</label>
+        <label><input type="checkbox" id="tLB" checked> Labels</label>
+        <label><input type="checkbox" id="tLU" checked> Auto lock-up</label>
+      </div>
+      <button class="btn" id="resetL" style="width:100%;margin-top:8px">Reset label positions</button>
+    </section>
+    <section class="s1">
+      <h2>Clutches, brakes and controls</h2>
+      <div class="bars" id="bars"></div>
+    </section>
+  </aside>
+</main>
+
+<section class="band low s1">
+  <div>
+    <h2 id="flowH">Power flow</h2>
+    <ol class="flow" id="flow"></ol>
+    <p id="flowNote"></p>
+  </div>
+  <div>
+    <h2 id="chartH">What's applied in each position</h2>
+    <div class="scroll"><table class="ch" id="chart"></table></div>
+  </div>
+  <ol class="steps" id="steps"></ol>
+  <p class="note" id="note"></p>
+</section>
+<section class="band low s2">
+  <div class="wide">
+    <h2 id="cmpH">Engine speed against road speed</h2>
+    <svg id="rpmChart" role="img" aria-label="Engine rpm against road speed for both transmissions"></svg>
+  </div>
+  <div>
+    <h2>Overall ratios (gear × final drive)</h2>
+    <div class="rat" id="ratios"></div>
+  </div>
+  <div>
+    <h2>Head to head</h2>
+    <div class="scroll"><table class="cmp" id="specT"></table></div>
+  </div>
+  <p class="note">Wheel torque is engine torque × converter multiplication × overall ratio, plus motor torque × motor reduction for hybrids, before driveline losses. Torque curves are simplified from each engine's published peak torque band and peak power. Idle speeds, some rev limits, the hybrid control strategies and the CVT and e:HEV internal ratios are estimates where the makers don't publish them; each transmission's notes say which. Shift schedules are illustrative.</p>
+</section>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

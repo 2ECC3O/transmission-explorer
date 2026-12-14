@@ -1,0 +1,62 @@
+# Transmission explorer
+
+An interactive 3D page of how real transmissions work: exploded views, live shaft speeds, slow-motion shifts, and a side-by-side comparison. It is a Vite project in plain ES modules (`src/`), with three.js 0.160.0 from npm. `npm i` once, then `npm run dev`.
+
+Dhipok built this in a claude.ai chat (Dec 2026). That chat's published copy is at https://claude.ai/artifact/TQmqtvnyhsYkLvzZ2ar6TW. It is a snapshot: the copy here is the one to work on now.
+
+## Run and check
+
+- `npm run dev` (alias `npm run serve`), then open http://localhost:8765/. `npm run build` writes `dist/`. A hash picks the model: `#f10`, `#etech` or `#compare`.
+- `npm run ratios` checks the ZF 8HP, ZF 9HP and Ford 10R80 layouts against published ratios with `planetarySolver` from `src/solver.js`. It reads the same spec files the page uses (`src/models/specs/`), so tooth counts live in one place. Run it after you touch a gearset, a tooth count or a clutch table.
+- `npm test` runs `tests/smoke.mjs` once you have run `npm i` and `npx playwright install chromium`. It loads every model headless and checks ratios, the S+ Shift / 7-step paddle logic and the Renault gear picks, and it fails on any page error. Set `CHROME_PATH` to use an installed Chrome instead.
+- Headless WebGL runs at a few frames per second, so time inside the page crawls. Tests start Vite themselves and drive the models' `update()` in a loop rather than waiting. `window.__tx` exposes `{VL, VR, MODELS, loadModel, setMode, requestShift}` for this.
+
+## Models (`MODELS` in src/models/index.js)
+
+| key | model | family | notes |
+|---|---|---|---|
+| honda5 | Honda 5-speed (parallel shaft) | step | 2.652 / 1.517 / 1.037 / 0.738 / 0.566, R 2.000 |
+| aisin8 | Aisin TG-81SC (Volvo) 8-speed | step | double-pinion front set plus Ravigneaux; ratios within 0.4% |
+| zf8 | ZF 8HP | step | `buildPlanetary`; matches published ratios exactly |
+| zf9 | ZF 9HP | step | `buildPlanetary`; dog clutches A and F; final drive 65/15 |
+| f10 | Ford 10R80 | step | `buildPlanetary`, with an `X` intermediate drum shaft (see below) |
+| pdk7 | Porsche 7-speed PDK | step | twin clutch, no converter; transaxle, so the output turns 90° to the axle (correct, not a bug) |
+| ths | Toyota e-CVT (Prius P410) | cont | power-split planetary; no gears to shift |
+| ehev | Honda e:HEV | cont | modes Auto, EV, Hybrid, Engine and S+ Shift (8 virtual gears with paddles) |
+| cvt | Belt CVT (Honda-style) | cont | modes Auto and 7-step (virtual gears with paddles) |
+| etech | Renault E-Tech dog box (Symbioz) | cont | gear picks Auto, EV1, EV2, E1+M1, E2, E3+M2, E4; dog plus HSG sync sequence |
+
+## Code map
+
+`index.html` is markup only. `src/styles.css` holds the CSS. `src/main.js` is the frame loop and boot. Shared mutable state (mode, throttle, road speed, case view, paused) is the `S` object in `state.js`. `bus.js` is a tiny pub/sub: the sim emits `ui` and `rpm` and `ui.js` listens, so the sim never imports the UI.
+
+- `util.js`: `$`, math helpers, `LS` (localStorage), gear-position text, `slow()`.
+- `render/`: `materials.js`, `geometry.js` (helical `gearGeo`, `meshPhase`/`ringPhase`), `parts.js` (`part`, `gear`, `pack`, `shaft`, `converter`, `caseShell`), `view.js` (`makeView`, labels with leader lines and drag, `applyExplode`, `applyCase`).
+- `models/`: one file per model (`honda5`, `aisin8`, `pdk7`, `ths`, `ehev`, `cvt`, `etech`). `planetary.js` is the spec-driven `buildPlanetary`; `specs/zf8.js`, `zf9.js` and `f10.js` are pure data with no three.js. `shared.js` has common sub-assemblies, `continuous.js` the helpers for cont models and `vGear` (S+ Shift virtual gears), `index.js` the `MODELS` and `NAMES` tables.
+- `solver.js`: least-squares Willis solver (`planetarySolver`), shared by the page and `tools/ratios.mjs`.
+- `engines.js`: `engine()` and `ENG`.
+- `sim.js` (shifts, `sim`, `autoGear`, wheel torque), `visuals.js` (per-frame flow and HUD), `views.js` (`VL`, `VR`, `loadModel`), `ui.js` (controls and panel), `compare.js` (rpm chart, ratio bars, table).
+
+Each model builder returns a descriptor with `key, fam ('step'|'cont'), positions, elements, apply, ratio/ratioAbs, solve, flow/flowText, flowParts, chart, steps, note, lede, cam, target` and, for `cont`, `update(v,st,dt,c,shDur), steadyRpm, wheelTq, readouts, bars, cmpNote, modes, paddleMode, paddle(st,d)`. Step models do clutch-to-clutch overlapped shifts by blending member speeds linearly (valid because the Willis equations are linear). `vGear()` shifts automatically until a paddle is used (`st.vgMan`), has a rev limiter, and waits `shDur*.6` between shifts. Compare mode has two views, a shared road speed, full or light throttle, an `autoGear` schedule, an rpm chart, ratio bars and a head-to-head table.
+
+Models still read some controls straight from the DOM (`$('sT')`, `$('tLU')`). That is a known coupling left from the single-file version.
+
+## What is sourced and what is estimated
+
+Keep the in-page `note:` text honest when you change things. Each model's note says what is published and what is estimated.
+
+- **Ford 10R80.** Published facts: suns 1 and 2 joined, carrier 1 = ring 4, input on carrier 2, ring 2 = sun 3, ring 3 = sun 4, output on carrier 4; brakes A (ring 1) and B (suns 1/2); clutch E from input to ring 3/sun 4. C, D and F around the `X` shaft were *inferred*: it is the only arrangement that reproduces Ford's ratios. Tooth counts 27/57, 48/84, 32/52 and 29/107 give every gear within 0.3%. The 3.55 axle ratio is assumed.
+- **e:HEV.** The kM and kE reductions are estimates. The S+ Shift virtual ratios (15:1 down to 2.88:1, the real engine-drive gear) are illustrative; Honda doesn't publish the Prelude's. The motor torque dip that makes real S+ shifts felt is not modelled.
+- **Belt CVT.** The 2.53–0.41 range, the 5.0 final drive and the 7-step ratios are estimates.
+- **Renault E-Tech.** The pair ratios are approximate, and the control strategy is illustrative.
+
+## Conventions
+
+- Plain ES modules under `src/`, no framework. Keep three.js pinned at 0.160.0. Pure data and solver code must not import three.js, so `tools/` can load it in Node. Avoid import cycles: the sim talks to the UI through `bus.js`.
+- Single quotes delimit the in-page text strings, so an apostrophe in a `note`, `lede` or `steps` entry must be escaped (`\'`), or the whole page breaks.
+- Write UI text in plain, short sentences: no em dashes, no marketing tone. Dhipok likes `/humanizer` and `/stop-slop` style, and short directive instructions he expects to be acted on without long explanation.
+- After any change, run `npm run ratios` (for gearbox changes) and `npm test`.
+
+## Ideas mentioned but not built
+
+- A road-load model, so top speed is limited by drag rather than redline × gearing. The current top-speed figures are pure gear math.

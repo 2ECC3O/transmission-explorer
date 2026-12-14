@@ -1,0 +1,26 @@
+// Loads every model headless, checks gear ratios and the stepped modes, fails on any page error.
+// Starts the Vite dev server itself. First run: npm i && npx playwright install chromium
+import {chromium} from 'playwright';import {createServer} from 'vite';
+const srv=await createServer({logLevel:'silent',server:{port:8765,strictPort:true}});await srv.listen();
+const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await b.newPage({viewport:{width:1300,height:860}});const errs=[];pg.on('pageerror',e=>errs.push(String(e)));
+const RATIOS={honda5:{1:2.652,5:.566,R:2},aisin8:{1:5.241,8:.672,R:4},zf8:{1:4.714,8:.667,R:3.317},zf9:{1:4.7,9:.479,R:3.805},pdk7:{1:3.913,7:.621,R:3.55},
+  f10:{1:4.696,7:1,10:.636,R:4.866}};
+let fail=0;const check=(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok)fail++};
+const load=async k=>{await pg.goto('http://localhost:8765/#'+k);await pg.waitForFunction(()=>window.__tx?.VL?.model);await pg.waitForTimeout(800)};
+for(const [k,want] of Object.entries(RATIOS)){await load(k);
+  const got=await pg.evaluate(()=>{const m=__tx.VL.model;return Object.fromEntries(m.positions.filter(p=>!'PN'.includes(p)).map(p=>[p,m.ratioAbs?m.ratioAbs(p):m.ratio(p)]))});
+  for(const [g,r] of Object.entries(want))check(Math.abs(Math.abs(got[g])-r)/r<.006,`${k} ${g}: ${got[g]?.toFixed(3)} (want ${r})`)}
+// fast-forward the continuous models' update() instead of waiting on frames (headless frame rate is low)
+const ff=(force,seq)=>pg.evaluate(([force,seq])=>{const v=__tx.VL,m=v.model,st=v.st;st.pos='D';st.force=force;st.vgMan=false;const sh=+document.getElementById('sS').value,out=[];
+  for(const [spd,thr,pd] of seq){if(pd)m.paddle(st,pd);for(let i=0;i<80;i++)m.update(v,st,.05,{v:spd,thr},sh);out.push({spd,vg:st.vg,man:!!st.vgMan,E:Math.round(st.E),ev:st.ev,ice:st.ice,red:st.eng.red})}return out},[force,seq]);
+for(const [k,mode,top] of [['ehev','S+ Shift',8],['cvt','7-step',7]]){await load(k);
+  const r=await ff(mode,[[10,.9],[60,.9],[120,.9],[100,.25],[60,.25,-1],[60,.25,-1]]);
+  check(r.every(x=>x.E<=x.red+50),`${k} ${mode}: engine stays under redline (${r.map(x=>x.E).join(', ')})`);
+  check(r[0].vg===1&&r[3].vg===top,`${k} ${mode}: 1st at 10 km/h, top gear (${top}) cruising (${r.map(x=>x.vg).join(', ')})`);
+  check(r[5].man&&r[5].vg===r[3].vg-2,`${k} ${mode}: two paddle downshifts hold`)}
+await load('etech');
+for(const [f,spd,ice] of [['E2',60,'2'],['E1+M1',40,'1'],['E4',100,'4'],['EV2',90,'0']]){const [r]=await pg.evaluate(([f,spd])=>{const v=__tx.VL,m=v.model,st=v.st;st.pos='D';st.force=f;const sh=+document.getElementById('sS').value;for(let i=0;i<400;i++)m.update(v,st,.05,{v:spd,thr:.7},sh);return[{ice:st.ice}]},[f,spd]);
+  check(r.ice===ice,`etech ${f} at ${spd} km/h → engine gear ${r.ice}`)}
+check(!errs.length,'no page errors '+errs.slice(0,3).join(' | '));
+await b.close();srv.close();process.exit(fail?1:0);

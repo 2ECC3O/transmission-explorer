@@ -1,0 +1,10 @@
+export const $=id=>document.getElementById(id);
+export const TAU=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+export const NS='http://www.w3.org/2000/svg';
+export const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+export const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
+export const isDrive=p=>p!=='N'&&p!=='P';
+export const posTag=p=>'PRND'.includes(p)?p:'D'+p;
+export const posName=p=>p==='P'?'Park':p==='R'?'Reverse':p==='N'?'Neutral':p==='D'?'Drive':'Drive · '+ORD[+p-1];
+export const fmt=x=>Math.round(Math.abs(x)).toLocaleString('en-US');
+export const slow=()=>Math.pow(10,lerp(-3,-.3,+$('sT').value/100));

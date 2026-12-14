@@ -1,0 +1,87 @@
+import * as THREE from 'three';
+import {TAU} from '../util.js';
+import {Mt, MAT} from './materials.js';
+import {at, gearGeo, cyl, ringM, lathe} from './geometry.js';
+import {label} from './view.js';
+
+export function part(v,id,name,info,obj,{ex=[0,0,0],reg=true}={}){
+  const p=v.parts[id]||(v.parts[id]={id,name,info,meshes:[]});
+  if(reg){v.roots.push({o:obj,base:obj.position.clone(),ex:new THREE.Vector3(...ex)});v.root.add(obj)}
+  obj.traverse(o=>{if(o.isMesh){o.userData.part=id;p.meshes.push(o)}});
+  return p;
+}
+export const spin=(v,obj,key,phase=0)=>{obj.rotation.x=phase;if(key!=='0')v.spins.push({obj,key,phase});return obj};
+export function gear(v,id,name,info,o){
+  const mesh=new THREE.Mesh(gearGeo(o.N,o.r,o.w||.45,o.hand||0,o.ring||0),(o.mat||MAT.gear)());
+  if(o.parent){mesh.position.set(o.x||0,o.local[0],o.local[1]);o.parent.add(mesh);part(v,id,name,info,mesh,{reg:false})}
+  else{mesh.position.copy(at(o.c,o.x));part(v,id,name,info,mesh,{ex:o.ex})}
+  spin(v,mesh,o.key,o.phase||0);
+  return {N:o.N,c:o.local||o.c,phase:o.phase||0,mesh};
+}
+export function pack(v,id,name,info,{c,x,dir=1,r=1.22,outer,inner,ex,hubR=.42,brake=false}){
+  const g=new THREE.Group();g.position.copy(at(c,x));
+  const drum=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.95,40,1,true).rotateZ(Math.PI/2),(brake?MAT.bdrum:MAT.drum)());
+  const back=ringM(r,hubR+.06,.06,MAT.piston());back.position.x=dir*.47;
+  const dg=new THREE.Group();dg.add(drum,back);spin(v,dg,outer);g.add(dg);
+  const piston=ringM(r-.1,hubR+.08,.12,MAT.piston());spin(v,piston,outer);g.add(piston);
+  const plates=[];
+  for(let i=0;i<7;i++){const st=i%2===0;const p=st?ringM(r-.06,hubR+.22,.045,MAT.steel()):ringM(r-.2,hubR,.06,MAT.fric());
+    for(let k=0;k<4;k++){const tb=new THREE.Mesh(new THREE.BoxGeometry(.05,.13,.16),p.material);const hh=new THREE.Group();tb.position.y=st?r-.03:hubR-.04;hh.add(tb);hh.rotation.x=k*TAU/4+(st?0:.4);p.add(hh)}
+    spin(v,p,st?outer:inner);g.add(p);plates.push({p,st})}
+  const hub=cyl(hubR,.95,MAT.gear(),20);spin(v,hub,inner);g.add(hub);
+  part(v,id,name,info,g,{ex});
+  v.packs[id]={plates,piston,dir,fric:plates.filter(q=>!q.st).map(q=>q.p.material)};
+}
+export function converter(v,c,x,R,ex,exAx){
+  const mk=(id,name,info,obj,dx,key)=>{obj.position.copy(at(c,x));spin(v,obj,key);part(v,id,name,info,obj,{ex:[ex[0]+dx*exAx,ex[1],ex[2]]})};
+  const halfTorus=(sgn,r0,r1)=>{const pts=[];for(let i=0;i<=16;i++){const a=i/16*Math.PI;pts.push([(r0+r1)/2-Math.cos(a)*(r1-r0)/2,sgn*Math.sin(a)*.55])}return pts};
+  const fins=(n,r0,r1,sgn,m)=>{const g=new THREE.Group();for(let i=0;i<n;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,r1-r0,.03),m);b.position.set(sgn*.25,(r0+r1)/2,0);b.rotation.y=sgn*.25;const h=new THREE.Group();h.add(b);h.rotation.x=i*TAU/n;g.add(h)}return g};
+  const cv=new THREE.Group();cv.add(lathe([[.4,-1.15],[R-.25,-1.15],[R,-.9],[R,0]],MAT.cover()));
+  for(let i=0;i<6;i++){const s=cyl(.12,.25,MAT.dark(),12);const h=new THREE.Group();s.position.set(-1.25,R-.45,0);h.add(s);h.rotation.x=i*TAU/6;cv.add(h)}
+  mk('cover','Converter front cover','Bolted to the engine flexplate, so it always turns at engine speed. It is welded to the impeller, so the two form one sealed, fluid-filled housing.',cv,-5.2,'E');
+  const lp=new THREE.Group();lp.add(ringM(R-.35,.5,.08,MAT.piston()));const lf=ringM(R-.4,R-.85,.1,MAT.fric());lf.position.x=-.08;lp.add(lf);
+  mk('lockup','Lock-up clutch','A piston plate splined to the turbine. When applied it clamps against the front cover and locks engine and input shaft together, so the converter stops slipping.',lp,-3.9,'T');
+  const tu=new THREE.Group();const tm=MAT.tur();tu.add(lathe(halfTorus(-1,.9,R-.25).map(([q,y])=>[q,y-.05]),tm));tu.add(fins(22,1,R-.4,-1,tm));
+  mk('turbine','Turbine','Fluid thrown off the impeller strikes the turbine blades and turns it. The turbine is splined to the transmission input shaft.',tu,-2.5,'T');
+  const st=new THREE.Group();st.add(ringM(.95,.45,.32,MAT.sta()));const sm=MAT.sta();for(let i=0;i<13;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.45,.05),sm);b.position.y=1.15;b.rotation.y=.6;const h=new THREE.Group();h.add(b);h.rotation.x=i*TAU/13;st.add(h)}
+  mk('stator','Stator','Sits between turbine and impeller on a one-way clutch. At low speed ratio it is held still and redirects the returning fluid, multiplying torque. Near coupling speed it freewheels.',st,-1.3,'ST');
+  const im=new THREE.Group();const imm=MAT.imp();im.add(lathe(halfTorus(1,.9,R-.1).map(([q,y])=>[q,y+.05]),imm));im.add(fins(26,1,R-.25,1,imm));im.add(lathe([[.55,.7],[.55,1.25]],MAT.cover()));
+  mk('impeller','Impeller (pump)','The rear shell of the converter, driven at engine speed. Its curved vanes fling ATF outward and across into the turbine.',im,-.2,'E');
+  label(v,'turbine','Torque converter',at(c,x).add(new THREE.Vector3(0,R*.85,0)),[ex[0]-2.5*exAx,ex[1],ex[2]]);
+  v.tcAxisZ=c[1];v.tcExZ=ex[2];
+  for(const id of['cover','impeller'])v.parts[id].meshes.forEach(m=>{m.material.clippingPlanes=[v.clipTC]});
+}
+export function caseShell(v,circles,x0,x1,bell){
+  const g=new THREE.Group(),m=v.caseM=new THREE.MeshStandardMaterial({color:0xb7bcc0,metalness:.55,roughness:.6,side:THREE.DoubleSide});
+  const pts=[];circles.forEach(([c,r])=>{for(let i=0;i<40;i++){const a=i/40*TAU;pts.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)])}});
+  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],hi=[];for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of pts.slice().reverse()){while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
+  const hull=lo.slice(0,-1).concat(hi.slice(0,-1));
+  const body=new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(hull.map(([y,z])=>new THREE.Vector2(-z,y))),{depth:x1-x0,bevelEnabled:true,bevelSize:.15,bevelThickness:.15,bevelSegments:2,curveSegments:4}).rotateY(Math.PI/2),m);body.position.x=x0;g.add(body);
+  const bl=new THREE.Mesh(new THREE.CylinderGeometry(bell.r+.2,bell.r,bell.x1-bell.x0,56,1,true).rotateZ(Math.PI/2),m);bl.position.copy(at(bell.c,(bell.x0+bell.x1)/2));g.add(bl);
+  const fl=new THREE.Mesh(new THREE.TorusGeometry(bell.r+.25,.14,8,56).rotateY(Math.PI/2),m);fl.position.copy(at(bell.c,bell.x0));g.add(fl);
+  hull.filter((_,i)=>i%Math.max(1,Math.floor(hull.length/14))===0).forEach(([y,z])=>{for(const x of[x0,x1+.3]){const b=cyl(.17,.3,m,10);b.position.set(x,y*1.04,z*1.04);g.add(b)}});
+  const yMin=Math.min(...hull.map(p=>p[0]));for(let i=0;i<5;i++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.18,.5,5),m);rib.position.set(x0+1+i*(x1-x0-2)/4,yMin-.1,0);g.add(rib)}
+  v.case=g;part(v,'case','Transmission case','The aluminium housing holds the shaft bearings and the ATF, with the converter bell housing at the engine end. The hydraulic valve body bolts to it (not shown).',g,{ex:[0,9,-6]});
+}
+export const addEx=(v,o,dx)=>{const r=v.roots.find(q=>q.o===o);if(r)r.ex.x+=dx};
+export function shaft(v,id,name,info,c,x0,x1,r,key,ex,lab){
+  const s=cyl(r,x1-x0,MAT.shaft());s.position.copy(at(c,(x0+x1)/2));const st=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.05,r*.6),MAT.dark());st.position.y=r;s.add(st);
+  spin(v,s,key);part(v,id,name,info,s,{ex});if(lab)label(v,id,lab[0],at(c,lab[1]).add(new THREE.Vector3(0,r,0)),ex);
+}
+export function axles(v,c,xl,xr,xd,ex){
+  for(const [id,x0,x1] of[['axL',xl,xd-.4],['axR',xd+.6,xr]]){const g=new THREE.Group();g.add(cyl(.24,x1-x0,MAT.shaft(),20));
+    const j=new THREE.Mesh(new THREE.SphereGeometry(.5,20,14),MAT.dark());j.scale.set(1.4,1,1);j.position.x=(id==='axL'?-1:1)*(x1-x0)/2;g.add(j);
+    const s=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.05,.16),Mt(0xff3b30,{metalness:.2,roughness:.5}));s.position.y=.24;g.add(s);
+    g.position.copy(at(c,(x0+x1)/2));spin(v,g,'D');part(v,id,'Driveshaft (half shaft)','Splined into the differential side gear. It carries drive out through a CV joint to a front wheel. In this model the wheels turn at driveshaft rpm.',g,{ex:[ex[0]+((x0+x1)/2-xd)*.4,ex[1],ex[2]]})}
+  label(v,'axL','Driveshaft',at(c,xl+.6).add(new THREE.Vector3(0,.5,0)),[ex[0]+(xl-xd)*.4,ex[1],ex[2]]);
+  const dc=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.95,28,18),MAT.gear());b.scale.set(1.25,1,1);dc.add(b);
+  for(const s of[-1,1]){const pg=new THREE.Mesh(new THREE.ConeGeometry(.38,.4,14),MAT.dark());pg.position.y=s*.55;pg.rotation.z=s>0?0:Math.PI;dc.add(pg)}
+  dc.position.copy(at(c,xd+.9));spin(v,dc,'D');part(v,'diff','Differential','Turns with the final driven gear. Its bevel gears split torque between the left and right driveshafts and let them turn at different speeds in corners.',dc,{ex});
+}
+export function pawlAt(v,pos,ex){
+  const p=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,1.5),MAT.dark());b.position.z=.75;const t=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.18),MAT.dark());t.position.set(0,.15,1.25);p.add(b,t,cyl(.14,.4,MAT.piston(),12));
+  p.position.copy(pos);part(v,'pawl','Park pawl','A spring-loaded lever moved by the shift cable. In P its tooth drops into the park gear and locks the output, and through it the wheels.',p,{ex});
+  label(v,'pawl','Park pawl',pos.clone(),ex);return p;
+}
