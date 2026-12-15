@@ -23,6 +23,7 @@
       <div class="hint">Drag to orbit · drag labels to move them · click a part</div></div>
     <div class="stage" id="stC" hidden><canvas id="carv" aria-label="Top view of the drivetrain: torque to each wheel"></canvas>
       <div class="hint">Pick the parts on the right. Thicker red lines carry more torque. Arrows show the pull at each tyre.</div></div>
+    <div class="stage" id="stC3" hidden><div class="hint">3D view: drag to orbit. Same car as the top view.</div></div>
     <div class="stage" id="stR" hidden><div class="ld">Loading 3D model…</div>
       <div class="hud"><b class="g">D3</b><span class="n"></span><em class="m s2"></em><small class="e s2"></small></div>
       <div class="info"><button aria-label="Close">×</button><h3></h3><p></p></div>
@@ -78,6 +79,9 @@
       <label class="sl"><span>Air temperature <output id="cTempO">15 °C</output></span><input id="cTemp" type="range" min="-20" max="45" value="15"></label>
       <label class="lbl" for="cGear">Gear</label><select id="cGear"></select>
       <div class="row2"><button class="btn" id="cReset">Stop and restart</button><button class="btn" id="pause3">Pause</button></div>
+    </section>
+    <section class="s3" id="cHyb" hidden><h2>Hybrid and battery</h2><p class="small" id="cHtxt"></p>
+      <label class="lbl" data-h>Drive mode<select id="cHMode"></select></label>
     </section>
     <section class="s3"><h2>Live readings</h2><div class="read" id="cread"></div></section>
     <section class="s2">

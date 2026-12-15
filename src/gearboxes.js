@@ -8,5 +8,8 @@ export const GBOX={
   f10:{name:'Ford 10R80',type:'step',fd:3.55,eff:.92,r:[4.69,2.984,2.145,1.768,1.519,1.275,1,.854,.69,.636]},
   pdk7:{name:'Porsche 7-speed PDK',type:'step',fd:3.44,eff:.95,r:[3.913,2.29,1.579,1.182,.94,.792,.621]},
   cvt:{name:'Belt CVT (2.53 to 0.41)',type:'cvt',fd:5,eff:.88,r:[2.53,.41]},
-  ev:{name:'Single-speed reduction (EV)',type:'ev',fd:9,eff:.97,r:[1]}
+  ev:{name:'Single-speed reduction (EV, with battery)',type:'ev',fd:9,eff:.97,r:[1]},
+  ehev:{name:'Hybrid: Honda e:HEV style',type:'hyb',sys:'ehev',fd:1,eff:.95,r:[1]},
+  ths:{name:'Hybrid: Toyota e-CVT style',type:'hyb',sys:'ths',fd:1,eff:.96,r:[1]},
+  etech:{name:'Hybrid: Renault E-Tech style',type:'hyb',sys:'etech',fd:1,eff:.95,r:[1]}
 };

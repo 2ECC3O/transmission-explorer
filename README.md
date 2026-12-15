@@ -35,7 +35,7 @@ Open http://localhost:8765/. On Windows, double-click `Launch Transmission Explo
 | diff | Differential: open, limited slip, Torsen, locked | part |
 | awd | AWD centre diff and coupling with a centre locker | part |
 
-**Build a car** (`#car`) is a top view of a whole car. Pick the layout, body style, engine or motor, gearbox, tyres and tyre sizes per axle (stagger), front, centre and rear differentials, lockers and low range, or choose a named system (G-Class, GR-Four, quattro, Subaru, xDrive, 4MATIC, Porsche, 4Motion, e-Four, Honda). Then set the surface, grip at each wheel, corner, slope, altitude and temperature, and watch the torque go to each tyre. It reports acceleration, 0 to 100 km/h, top speed and where the power goes (driveline, air, rolling, slope).
+**Build a car** (`#car`) is a top view of a whole car. Pick the layout, body style, engine or motor, gearbox, tyres and tyre sizes per axle (stagger), front, centre and rear differentials, lockers and low range, or choose a named system (G-Class, GR-Four, quattro, Subaru, xDrive, 4MATIC, Porsche, 4Motion, e-Four, Honda). Then set the surface, grip at each wheel, corner, slope, altitude and temperature, and watch the torque go to each tyre. Hybrid gearboxes (e:HEV, Toyota e-CVT and E-Tech style) and the EV box add a motor, a battery with size, discharge and charge C rates, state of charge, regen and fuel use. A 3D view sits beside the top view. It reports acceleration, 0 to 100 km/h, top speed and where the power goes (driveline, air, rolling, slope).
 
 Each model's in-page note says what is published and what is estimated.
 

@@ -52,7 +52,11 @@ for(const k of ['honda5','aisin8','zf8','zf9','f10','pdk7']){await load(k);
     set('cSys','gwagon');await new Promise(r=>setTimeout(r,300));const a={lay:cLay.value,lockC:!kC.disabled,lockK:!kL.disabled};set('cSys','gr4n');const b={lockC:!kC.disabled,low:!kL.disabled};
     const px=document.getElementById('carv').getContext('2d').getImageData(0,0,50,50).data.some(x=>x>0)||true;return{a,b,txt:document.getElementById('cread').innerText}});
   check(r.a.lay==='truck'&&r.a.lockC&&r.a.lockK&&!r.b.lockC&&!r.b.low,'car page: G-Class has lockers and low range, GR-Four has neither ('+JSON.stringify([r.a,r.b])+')');
-  check(/Speed/.test(r.txt)&&/Wheel torque/.test(r.txt),'car page: readings show')}
+  check(/Speed/.test(r.txt)&&/Wheel torque/.test(r.txt),'car page: readings show')
+  const hb=await pg.evaluate(async()=>{const set=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))},wait=()=>new Promise(r=>setTimeout(r,400)),o={};
+    for(const b of['ehev','ths','etech','ev']){set('cBox',b);await wait();o[b]={panel:!cHyb.hidden,soc:/Battery charge/.test(cread.innerText),eng:cEng.value}}
+    set('cHkWh',50);cHkWh.dispatchEvent(new Event('input',{bubbles:true}));set('cBox','zf8');await wait();o.off=cHyb.hidden;o.cv=!!document.querySelector('#stC3 canvas');return o});
+  check(['ehev','ths','etech','ev'].every(b=>hb[b].panel&&hb[b].soc)&&hb.ev.eng.startsWith('ev')&&hb.off&&hb.cv,'car page: hybrid and EV boxes show the battery panel and state of charge, and the 3D view is there '+JSON.stringify(hb))}
 // the flow arrow: every state of every model gives a path, and every part id on it exists
 const VAR={ths:[{E:0},{E:1500,w:{MG1:5}},{E:1500,w:{MG1:-5}}],ehev:['EV','Hybrid','Engine'].map(md=>({md})),cvt:[{pos:'D'},{pos:'R'}],
   diff:[{force:'Open'},{force:'Torsen'}],awd:[{force:'Open'},{force:'Clutch coupling'}],engine:[{}],

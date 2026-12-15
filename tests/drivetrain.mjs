@@ -1,5 +1,5 @@
 // Physics checks for src/drivetrain.js. Pure Node, no browser.
-import {splitDiff,solveDrive,ripple,instTorque,LAYOUTS,CENTRE,wheelKin,lockFrac,LAYS,SYSTEMS,BODY,TYRES,rolling,rhoAir,newCar,stepCar} from '../src/drivetrain.js';
+import {splitDiff,solveDrive,ripple,instTorque,LAYOUTS,CENTRE,wheelKin,lockFrac,LAYS,SYSTEMS,BODY,TYRES,rolling,rhoAir,newCar,stepCar,newHy} from '../src/drivetrain.js';
 import {ALLENG} from '../src/engines.js';
 import {GBOX} from '../src/gearboxes.js';
 let bad=0;const check=(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok)bad++};
@@ -29,7 +29,7 @@ for(const k in LAYOUTS){const t=Array.from({length:720},(_,d)=>instTorque(k,d)),
 const k=wheelKin(10);check(k[0]<k[1]&&k[2]<k[3]&&k[0]>k[2],'corner: inner wheels slower, front axle faster than rear');
 // the car: 0 to 100 km/h and top speed on dry tarmac
 const eng=id=>ALLENG.find(e=>e.id===id);
-const mk=(e,b,l,o={})=>({eng:eng(e),box:GBOX[b],lay:LAYS[l],drive:LAYS[l].drive,mass:LAYS[l].mass,dF:'open',dR:'open',cen:'open',lk:{c:false,f:false,r:false,low:false},...o});
+const mk=(e,b,l,o={})=>({eng:eng(e),box:GBOX[b],lay:LAYS[l],drive:LAYS[l].drive,mass:LAYS[l].mass,hy:GBOX[b].type==='hyb'?newHy(GBOX[b].sys):GBOX[b].type==='ev'?newHy('ev'):undefined,dF:'open',dR:'open',cen:'open',lk:{c:false,f:false,r:false,low:false},...o});
 function run(cfg,u,sec=40){const car=newCar(cfg);let t=0,t100=null,o;const mu=u.mu||[1,1,1,1];while(t<sec){o=stepCar(car,1/120,{thr:1,radius:0,grade:0,gear:'auto',...u,mu});t+=1/120;if(t100==null&&o.kmh>=100)t100=t}return{t100,top:o.kmh,car,o}}
 const z=run(mk('c','pdk7','mid'),{}),f=run(mk('b48','zf8','awdL',{cen:'torsen'}),{}),kc=run(mk('k24a1','honda5','fwd'),{});
 check(z.t100>2.5&&z.t100<5.5,'911 Carrera, PDK, rear drive: 0 to 100 in '+z.t100?.toFixed(1)+' s');
@@ -72,6 +72,21 @@ check(rhoAir(0,15)>1.22&&rhoAir(0,15)<1.23&&rhoAir(2000,15)<rhoAir(0,15)*.85&&rh
 const stag=RN(dress({szF:'235/35R19',szR:'295/30R20',cen:'torsen'}),{},6).o;
 check(stag.bind>RN(dress(),{},6).o.bind,'a staggered AWD car loads its centre diff more than matched tyres');
 const l=RN(dress(),{},10).o.loss;check(l.driveline>0&&l.aero>0&&l.roll>0,'power losses are reported: driveline, air and rolling');
+// hybrids: motor, battery, state of charge
+const hyc=(b,hy={},e='b48')=>mk(e,b,'fwd',{mass:1500},0)&&{...mk(e,b,'fwd',{mass:1500}),hy:newHy(GBOX[b].sys||'ev',hy)};
+const go=(cfg,thr,sec,v0=0,stop)=>{const car=newCar(cfg);car.v=v0/3.6;let t=0,o,Eb=0;while(t<sec){o=stepCar(car,1/120,{thr,radius:0,grade:0,gear:'auto',mu:[1,1,1,1]});t+=1/120;Eb+=(o.bat?.P||0)/120;if(stop&&o.kmh>=stop)break}return{t,o,car,Eb}};
+for(const b of['ehev','ths','etech']){const r=go(hyc(b),1,15,0,100);check(r.o.kmh>=100&&r.t>4&&r.t<14,b+' hybrid: 0 to 100 in '+r.t.toFixed(1)+' s, state of charge '+(r.o.bat.soc*100).toFixed(0)+'%')}
+const ev=(hy)=>hyc('ehev',{mode:'EV',kWh:20,cDis:10,...hy});
+check(go(ev({cDis:20}),1,20,0,60).t<go(ev({cDis:3}),1,20,0,60).t,'a higher discharge C rate is quicker in EV mode ('+go(ev({cDis:20}),1,20,0,60).t.toFixed(1)+' vs '+go(ev({cDis:3}),1,20,0,60).t.toFixed(1)+' s to 60)');
+check(go(ev({kW:250,Nm:580}),1,20,0,60).t<go(ev({kW:60,Nm:140}),1,30,0,60).t,'a bigger motor is quicker in EV mode');
+const reg=r=>go(hyc('ehev',{regen:r}),0,6,100).o.bat.soc;
+check(reg(.6)>reg(0)+.005&&reg(.3)>reg(0),'coasting charges the battery, more with more regen ('+[0,.3,.6,1].map(r=>(reg(r)*100).toFixed(1)).join(', ')+'%)');
+check(go(hyc('ths',{mode:'Charge'}),.15,40,100).o.bat.soc>go(hyc('ths',{mode:'EV'}),.15,40,100).o.bat.soc+.1,'Charge mode fills the battery at a cruise, EV mode drains it');
+const dr=go(hyc('etech',{mode:'EV',kWh:.3,cDis:20,soc0:.12}),1,60);
+check(dr.o.bat.soc>=0&&dr.o.bat.soc<.08&&Math.abs(dr.o.bat.P)<.3*20*1000*.6,'a flat battery gives up its power limit: soc '+(dr.o.bat.soc*100).toFixed(1)+'%, '+Math.round(dr.o.bat.P/1000)+' kW');
+const ec=go(hyc('ehev',{kWh:3}),.6,30,0);check(near((.6-ec.o.bat.soc)*3*3.6e6,ec.Eb,.02),'the battery energy ledger matches the state of charge');
+const pure=go({...mk('ev150','ev','fwd'),hy:newHy('ev')},1,8);check(pure.o.bat.soc<.6&&pure.car.fuel===0,'EV: the battery drains and burns no fuel');
+const fuel=go(mk('b48','zf8','fwd'),.3,20,100);check(fuel.car.fuel>0&&fuel.car.dist>500,'a petrol car counts fuel: '+(fuel.car.fuel/745/(fuel.car.dist/1e5)).toFixed(1)+' L/100 km at a steady 100');
 // engines and boxes: all combinations run without NaN
 let nan=0;for(const e of ALLENG)for(const b in GBOX)for(const l of ['fwd','awdL']){const o=run(mk(e.id,b,l),{},6).o;if(![o.kmh,o.E,...o.T].every(Number.isFinite))nan++}
 check(nan===0,'every engine, gearbox and layout combination gives finite numbers');

@@ -20,6 +20,7 @@ body:not([data-mode=compare]) .s2,body[data-mode=compare] .s1,body:not([data-mod
 #lede{margin:0;color:var(--dim);flex:1 1 380px;max-width:72ch;font-size:15px;line-height:1.65}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:min(86vh,880px);min-height:560px;border-bottom:1px solid var(--line)}
 .stages{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+body[data-mode=car] .stages{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2px;background:var(--line)}
 body[data-mode=compare] .stages{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px;background:var(--line)}
 .stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,#2a2f36 0%,#16191d 60%,#0f1113 100%);touch-action:none;min-height:0}
 .stage[hidden]{display:none}
@@ -81,7 +82,7 @@ select{width:100%;min-height:46px;font-size:14px;background:#23272d;border:1px s
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-1)}
 .seg button[aria-pressed=true]{border-color:var(--atf2);color:var(--atf2)}
 .small{font-size:13px;line-height:1.65;color:var(--dim);margin:var(--space-1) 0 0}
-@media(max-width:900px){.app{grid-template-columns:1fr;height:auto;min-height:0}.stages{height:64vh;min-height:380px}body[data-mode=compare] .stages{grid-template-columns:1fr;grid-template-rows:1fr 1fr;height:96vh}#panel{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto;min-height:0}.stages{height:64vh;min-height:380px}body[data-mode=compare] .stages,body[data-mode=car] .stages{grid-template-columns:1fr;grid-template-rows:1fr 1fr;height:96vh}#panel{border-left:0;border-top:1px solid var(--line)}}
 .low{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--space-4) var(--space-5);padding-block:var(--space-4) var(--space-5);border-top:2px solid var(--ink);counter-reset:sec;max-width:1280px;margin-inline:auto}
 .low h2{font-size:22px;letter-spacing:-.035em;margin-bottom:var(--space-2);counter-increment:sec}
 .low h2::before{content:counter(sec,decimal-leading-zero) " /";font:12px var(--font-mono);letter-spacing:.03em;color:var(--atf);margin-right:10px}

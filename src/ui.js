@@ -55,7 +55,7 @@ export function updateUI(){
 export function setMode(h){
   const key=h.replace('#','');
   if(key==='compare'){S.mode='compare'}else if(key==='car'){S.mode='car'}else{S.mode='explore';if(MODELS[key])S.exploreKey=key}
-  document.body.dataset.mode=S.mode;$('tabCar').setAttribute('aria-current',S.mode==='car'?'page':'false');$('stL').hidden=S.mode==='car';$('stC').hidden=S.mode!=='car';
+  document.body.dataset.mode=S.mode;$('tabCar').setAttribute('aria-current',S.mode==='car'?'page':'false');$('stL').hidden=S.mode==='car';$('stC').hidden=S.mode!=='car';$('stC3').hidden=S.mode!=='car';
   $('tabE').setAttribute('aria-current',S.mode==='explore'?'page':'false');$('tabC').setAttribute('aria-current',S.mode==='compare'?'page':'false');
   $('tabE').href='#'+S.exploreKey;$('stR').hidden=S.mode!=='compare';
   S.cmpDemo=false;$('demo2').classList.remove('on');$('demo').classList.remove('on');
