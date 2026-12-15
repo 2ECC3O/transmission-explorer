@@ -32,13 +32,24 @@ function stops(v, ids) {
     }
     st.push(s);
   });
-  st.forEach((s, i) => { // shafts and drums are entered at the x of their neighbour, so the flow runs along them
-    if (!s.long) return;
-    const n = st.slice(i + 1).find(q => !q.long) || st.slice(0, i).reverse().find(q => !q.long);
-    if (n) s.c.x = Math.min(s.hi, Math.max(s.lo, n.c.x));
+  // a shaft or drum is a run, not a point: enter it at the previous neighbour's x and leave it at the next one's
+  const run = [], near = (i, d) => { for (let k = i + d; k >= 0 && k < st.length; k += d) if (!st[k].long) return st[k]; };
+  st.forEach((s, i) => {
+    if (!s.long) return run.push(s);
+    const p = near(i, -1) || near(i, 1), n = near(i, 1) || p, at = q => Math.min(s.hi, Math.max(s.lo, q ? q.c.x : s.c.x));
+    const e = {...s, c: s.c.clone()}; s.c.x = at(p); e.c.x = at(n); run.push(s); if (Math.abs(s.c.x - e.c.x) > .05) run.push(e);
   });
+  // route at right angles: along x first, then across (y, then z), so exploded parts are joined by straight runs and square corners
   const out = [];
-  for (const s of st) if (!out.length || out[out.length - 1].c.distanceTo(s.c) > .05) out.push(s);
+  for (const s of run) {
+    const q = out[out.length - 1];
+    if (q && q.c.distanceTo(s.c) <= .05) continue;
+    if (q) {
+      const A = q.c, B = s.c, c1 = new THREE.Vector3(B.x, A.y, A.z), c2 = new THREE.Vector3(B.x, B.y, A.z);
+      for (const c of [c1, c2]) if (Math.abs(c.x - A.x) + Math.abs(c.y - A.y) + Math.abs(c.z - A.z) > .05 && c.distanceTo(B) > .05 && c.distanceTo(out[out.length - 1].c) > .05) out.push({c, key: s.key});
+    }
+    out.push(s);
+  }
   return out;
 }
 
