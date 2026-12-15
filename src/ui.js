@@ -28,7 +28,7 @@ function renderPanel(){
   $('modes').innerHTML=(m.modes||[]).map(x=>`<button data-m="${x}" aria-pressed="${(st.force||'Auto')===x}">${x}</button>`).join('')+(m.paddle?'<button data-pd="-1" aria-label="Paddle downshift" title="Paddle downshift (− key)">− Down</button><button data-pd="1" aria-label="Paddle upshift" title="Paddle upshift (+ key)">Up +</button>':'');
   $('read').innerHTML=readList(v).map((r,i)=>`<div class="${r[2]||''}"><small>${r[0]}</small><b id="rd${i}">${r[1]}</b></div>`).join('');
   $('bars').innerHTML=barsList(v).map((b,i)=>`<div><span>${b[0]}</span><i id="bi${i}"></i><em id="be${i}">0%</em></div>`).join('');
-  if(m.fam==='step'){sE.min=st.eng.idle;sE.max=st.eng.red;sE.value=Math.round(st.E)}else{$('sVc').value=st.v;$('sThr').value=Math.round(st.thr*100)}
+  if(m.fam==='step'){sE.min=st.eng.idle;sE.max=st.eng.red;sE.value=Math.round(st.E)}else{$('sVc').value=st.v;$('sThr').value=Math.round(st.thr*100);$('sRpm').max=st.eng.red;$('sRpm').value=st.rpmT||0;$('rpmRow').hidden=!m.rpmTarget;$('holdB').hidden=!m.holdShift;$('lockB').hidden=!m.lockKey}
   const c=chartOf(m);$('chartH').textContent=m.fam==='cont'?'What each part does in each mode':'What\'s applied in each position';
   $('chart').innerHTML='<thead><tr><th>'+(m.fam==='cont'&&m.key!=='cvt'?'Mode':'Position')+'</th>'+c.cols.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+c.rows.map(r=>`<tr data-p="${r[0]}">${r.map(x=>`<td>${x==='●'?'<span class="dot" aria-label="applied"></span>':x==='(●)'?'(<span class="dot" aria-label="engine braking only"></span>)':x}</td>`).join('')}</tr>`).join('')+'</tbody>';
   $('steps').innerHTML=m.steps.map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('');$('note').textContent=m.note;$('lede').textContent=m.lede;
@@ -37,6 +37,7 @@ function renderPanel(){
 export function updateUI(){
   const v=VL,m=v.model,st=v.st;
   document.querySelectorAll('#lever button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===st.pos));
+  $('lockB').textContent=(VL.st.force||'Auto')==='Auto'?'Lock current action':'Unlock (Auto)';$('holdB').classList.toggle('on',!!VL.st.hold);$('holdB').setAttribute('aria-pressed',!!VL.st.hold);
   document.querySelectorAll('#modes button').forEach(b=>b.dataset.pd?b.hidden=!(m.paddle&&st.force===m.paddleMode):b.setAttribute('aria-pressed',(st.force||'Auto')===b.dataset.m));
   readList(v).forEach((r,i)=>{const b=$('rd'+i);if(b)b.previousElementSibling.textContent=r[0]});
   const f=flowOf(v);$('flowH').textContent='Power flow: '+(m.fam==='cont'&&isDrive(st.pos)?st.modeTxt||posName(st.pos):posName(st.pos));
@@ -81,6 +82,9 @@ $('pause2').addEventListener('click',togglePause);
 $('pause').textContent=$('pause2').textContent=S.paused?'Play':'Pause';
 sE.addEventListener('input',()=>{if(!VL.st.shift){VL.st.demo=false;$('demo').classList.remove('on')}});
 $('sVc').addEventListener('input',()=>{VL.st.v=+$('sVc').value;VL.st.demo=false;$('demo').classList.remove('on')});
+$('sRpm').addEventListener('input',()=>{VL.st.rpmT=+$('sRpm').value});
+$('lockB').addEventListener('click',()=>{const st=VL.st;st.force=st.force&&st.force!=='Auto'?'Auto':VL.model.lockKey(st);updateUI()});
+$('holdB').addEventListener('click',()=>{const st=VL.st;st.hold=!st.hold;$('holdB').setAttribute('aria-pressed',st.hold);$('holdB').classList.toggle('on',st.hold)});
 $('sThr').addEventListener('input',()=>{VL.st.thr=+$('sThr').value/100});
 sV.addEventListener('input',()=>{S.roadV=+sV.value;S.cmpDemo=false;$('demo2').classList.remove('on')});
 const setTh=t=>{S.throttle=t;$('thF').setAttribute('aria-pressed',t==='full');$('thL').setAttribute('aria-pressed',t==='light');drawCompare()};

@@ -35,13 +35,13 @@ export function buildEHEV(v){
     if(spd>=65&&thr<.5&&Ed>=1300)return 'Engine';if(thr>=.5||spd>=45)return 'Hybrid';return 'EV'};
   const VR=[...Array(8)].map((_,i)=>15*(kE/15)**(i/7)); // ponytail: 8 virtual ratios, 1st ~15:1 down to the real engine-drive gear in 8th; Honda doesn't publish Prelude's
   const Etg=(md,spd,thr,eng)=>md==='EV'?0:md==='Engine'?wheelOf(spd,eng)*kE:1200+thr*(eng.pRpm-1200);
-  return {key:'ehev',fam:'cont',short:'Honda e:HEV',name:'Honda e:HEV two-motor hybrid',cam:[-6,7,17],target:[1.2,-1.6,-.5],modes:['Auto','EV','Hybrid','Engine','S+ Shift'],paddleMode:'S+ Shift',
+  return {key:'ehev',fam:'cont',short:'Honda e:HEV',name:'Honda e:HEV two-motor hybrid',cam:[-6,7,17],target:[1.2,-1.6,-.5],modes:['Auto','EV','Hybrid','Engine','S+ Shift'],rpmTarget:true,lockKey:st=>st.md,paddleMode:'S+ Shift',
     lede:'Honda\'s two-motor hybrid (City, Civic, HR-V, CR-V and Accord e:HEV). There is no gearbox at all: a traction motor always drives the wheels, the engine usually just turns a generator, and at cruising speed a clutch can lock the engine straight to the wheels through one fixed gear.',
     positions:['P','R','N','D'],elements:[{id:'LC',name:'Lock-up clutch'}],
     update(v,st,dt,c,shDur){const eng=st.eng,pos=st.pos,spd=isDrive(pos)?c.v:0,Dw=wheelOf(spd,eng)*(pos==='R'?-1:1),sp=pos==='D'&&st.force==='S+ Shift';
       let md=pick(spd,c.thr,eng,pos,sp?'Auto':st.force||'Auto'),Et;
       if(sp){const w=wheelOf(spd,eng),g=vGear(st,w,c.thr,eng,VR,dt,shDur);md=g===8&&spd>=65&&c.thr<.5?'Engine':'Hybrid';Et=clamp(w*VR[g-1],eng.idle,eng.red)}else{st.vg=0;st.vgMan=false;Et=Etg(md,spd,c.thr,eng)}
-      st.md=md;st.E=Et===0&&st.E<40?0:approach(st.E,Et,dt,shDur*(sp?.1:.25));pumpPress(st,'LC',md==='Engine'&&Math.abs(st.E-Et)<80?1:0,dt,shDur);
+      if(md==='Hybrid'&&st.rpmT&&!sp)Et=clamp(st.rpmT,eng.idle,eng.red);st.md=md;st.E=Et===0&&st.E<40?0:approach(st.E,Et,dt,shDur*(sp?.1:.25));pumpPress(st,'LC',md==='Engine'&&Math.abs(st.E-Et)<80?1:0,dt,shDur);
       const CT=-Dw*70/18;st.w={E:st.E,EG:-CT*37/50,CT,M:-CT*40/20,D:Dw};st.T=st.E;st.pawl=approach(st.pawl,pos==='P'?1:0,dt,.3);
       st.modeTxt=pos==='P'?'Park':pos==='N'?'Neutral':md==='EV'?'EV drive · engine off':md==='Hybrid'?'Hybrid drive · engine → generator':'Engine drive · clutch closed';
       if(st.vg)st.modeTxt=`S+ Shift virtual ${ORD[st.vg-1]}${st.vgMan?' (paddles)':''} · `+st.modeTxt},

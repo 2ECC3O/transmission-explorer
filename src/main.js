@@ -28,7 +28,7 @@ function frame(now){
       VIEWS.forEach(v=>{const h=v.stage.querySelector('.hud');h.querySelector('.g').textContent=tagOf(v);h.querySelector('.n').textContent=v.model.short+' · '+(v.model.fam==='cont'?v.st.modeTxt||'':posName(v.st.pos));h.querySelector('.m').textContent=fmt(v.st.E)+' rpm';h.querySelector('.e').textContent=v.st.eng.name.split(' · ')[0]});
       const svg=$('rpmChart');if(svg._X){const x=svg._X(S.roadV),vm=$('vMark');if(vm){vm.setAttribute('x1',x);vm.setAttribute('x2',x)}VIEWS.forEach((v,i)=>{const d=$('d'+i);if(d){d.setAttribute('cx',x);d.setAttribute('cy',svg._Y(v.st.E))}})}
     }else{const v=VL,st=v.st;readList(v).forEach((r,i)=>{const el=$('rd'+i);if(el)el.textContent=r[1]});barsList(v).forEach((b,i)=>setBar(i,b[1],b[2]));
-      if(v.model.fam==='step')$('oE').textContent=fmt(st.E)+' rpm';else{$('oVc').textContent=Math.round(st.v)+' km/h';$('oThr').textContent=Math.round(st.thr*100)+'%'}
+      if(v.model.fam==='step')$('oE').textContent=fmt(st.E)+' rpm';else{$('oVc').textContent=Math.round(st.v)+' km/h';$('oThr').textContent=Math.round(st.thr*100)+'%';$('oRpm').textContent=st.rpmT?fmt(st.rpmT)+' rpm':'Auto'}
       const h=v.stage.querySelector('.hud');h.querySelector('.g').textContent=tagOf(v);h.querySelector('.n').textContent=v.model.short+' · '+(v.model.fam==='cont'?st.modeTxt||'':posName(st.pos))}
   }
   requestAnimationFrame(frame);

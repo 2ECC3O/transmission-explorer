@@ -22,9 +22,16 @@ for(const [k,mode,top] of [['ehev','S+ Shift',8],['cvt','7-step',7]]){await load
 await load('etech');
 for(const [f,spd,ice] of [['E2',60,'2'],['E1+M1',40,'1'],['E4',100,'4'],['EV2',90,'0']]){const [r]=await pg.evaluate(([f,spd])=>{const v=__tx.VL,m=v.model,st=v.st;st.pos='D';st.force=f;const sh=+document.getElementById('sS').value;for(let i=0;i<400;i++)m.update(v,st,.05,{v:spd,thr:.7},sh);return[{ice:st.ice}]},[f,spd]);
   check(r.ice===ice,`etech ${f} at ${spd} km/h → engine gear ${r.ice}`)}
+// scenario locks: Series runs the engine free of the wheels at the rpm target, Hold stops a shift before the dog engages, ehev Hybrid follows the rpm target
+{const r=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,st=v.st,sh=+document.getElementById('sS').value,run=(n,c)=>{for(let i=0;i<n;i++)m.update(v,st,.05,c,sh)};st.pos='D';st.force='Series';st.rpmT=3000;run(400,{v:40,thr:.3});const ser={E:Math.round(st.E),ice:st.ice,ser:st.series};
+    st.force='E2';st.rpmT=0;run(400,{v:60,thr:.7});st.hold=true;st.force='E3+M2';run(400,{v:60,thr:.7});const held={ice:st.ice,sync:st.sync};st.hold=false;run(400,{v:60,thr:.7});return{ser,held,done:st.ice}});
+  check(r.ser.ser&&r.ser.ice==='0'&&Math.abs(r.ser.E-3000)<30,'etech Series: engine at the rpm target, no engine gear ('+JSON.stringify(r.ser)+')');
+  check(r.held.ice==='0'&&r.held.sync&&r.done==='3','etech Hold shift: stays in torque fill, then engages 3rd when released ('+JSON.stringify(r.held)+' then '+r.done+')');
+  await load('ehev');const h=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,st=v.st,sh=+document.getElementById('sS').value;st.pos='D';st.force='Hybrid';st.rpmT=3500;for(let i=0;i<300;i++)m.update(v,st,.05,{v:30,thr:0},sh);return{E:Math.round(st.E),md:st.md}});
+  check(h.md==='Hybrid'&&Math.abs(h.E-3500)<30,'ehev Hybrid: engine at the rpm target at 0% throttle ('+JSON.stringify(h)+')')}
 // the flow arrow: every state of every model gives a path, and every part id on it exists
 const VAR={ths:[{E:0},{E:1500,w:{MG1:5}},{E:1500,w:{MG1:-5}}],ehev:['EV','Hybrid','Engine'].map(md=>({md})),cvt:[{pos:'D'},{pos:'R'}],
-  etech:[...[0,1,2,3,4].flatMap(ice=>['1','2'].map(ev=>({ice:String(ice),ev}))),{sync:true,ice:'1',ev:'1'}]};
+  etech:[...[0,1,2,3,4].flatMap(ice=>['1','2'].map(ev=>({ice:String(ice),ev}))),{sync:true,ice:'1',ev:'1'},{series:true,ice:'0',ev:'1'}]};
 for(const k of ['honda5','aisin8','zf8','zf9','f10','pdk7','zf8p','aisin8p','ths','ehev','cvt','etech']){await load(k);
   const bad=await pg.evaluate(([VAR])=>{const v=__tx.VL,m=v.model,out=new Set(),chk=(st,tag)=>{const ps=m.flowPaths(st);if(!ps.length)out.add(tag+': no path');for(const raw of ps.flat()){const id=raw.split(":")[0];if(!v.parts[id])out.add(tag+': '+id)}};
     if(m.fam==='cont')for(const x of VAR||[{}])chk({...v.st,pos:'D',...x,w:{...v.st.w,...x.w}},'D '+JSON.stringify(x));

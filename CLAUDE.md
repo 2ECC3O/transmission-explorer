@@ -45,6 +45,10 @@ Each model builder returns a descriptor with `key, fam ('step'|'cont'), position
 
 Models still read some controls straight from the DOM (`$('sT')`, `$('tLU')`). That is a known coupling left from the single-file version.
 
+## Scenario controls (e:HEV and E-Tech)
+
+The side panel has an engine rpm target slider (0 is Auto; used only when the engine is not tied to the wheels: e:HEV Hybrid, E-Tech Series), a Lock current action button (copies what the car is doing into the forced mode) and, on the E-Tech, a Series mode (engine to HSG to battery, e-motor drives) and a Hold shift toggle (stops the next shift before the dog engages, so only the e-motor fills torque). A model opts in with pmTarget, lockKey(st) and holdShift on its descriptor.
+
 ## What is sourced and what is estimated
 
 - **ZF 8P.** Published: ZF's hybrid 8-speed puts a motor and a disconnect clutch in the housing where the converter was, on the 8HP gear train. Estimated: motor size (83 kW, 265 Nm), the drawn stack of flywheel, K0 and motor, and the mode strategy. The engine is not a specific car.
