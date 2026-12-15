@@ -29,6 +29,12 @@ for(const [f,spd,ice] of [['E2',60,'2'],['E1+M1',40,'1'],['E4',100,'4'],['EV2',9
   check(r.held.ice==='0'&&r.held.sync&&r.done==='3','etech Hold shift: stays in torque fill, then engages 3rd when released ('+JSON.stringify(r.held)+' then '+r.done+')');
   await load('ehev');const h=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,st=v.st,sh=+document.getElementById('sS').value;st.pos='D';st.force='Hybrid';st.rpmT=3500;for(let i=0;i<300;i++)m.update(v,st,.05,{v:30,thr:0},sh);return{E:Math.round(st.E),md:st.md}});
   check(h.md==='Hybrid'&&Math.abs(h.E-3500)<30,'ehev Hybrid: engine at the rpm target at 0% throttle ('+JSON.stringify(h)+')')}
+// Hold shift on step models: the overlap freezes halfway, then finishes on release
+for(const k of ['honda5','zf8','pdk7','aisin8p']){await load(k);
+  const r=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,st=v.st,sh=+document.getElementById('sS').value,run=n=>{for(let i=0;i<n;i++)__tx.sim(v,.05,sh)};
+    st.pos='2';run(5);st.hold=true;__tx.requestShift(v,'3');run(200);const t=st.shift?.t,mid=Object.values(st.press).filter(p=>p>.01&&p<.99).length;
+    st.hold=false;run(200);return{t,mid,done:!st.shift,pos:st.pos}});
+  check(r.t===.5&&r.mid>=2&&r.done&&r.pos==='3',k+' Hold shift: frozen at 50% with '+r.mid+' clutches part applied, then finishes ('+JSON.stringify(r)+')')}
 // the flow arrow: every state of every model gives a path, and every part id on it exists
 const VAR={ths:[{E:0},{E:1500,w:{MG1:5}},{E:1500,w:{MG1:-5}}],ehev:['EV','Hybrid','Engine'].map(md=>({md})),cvt:[{pos:'D'},{pos:'R'}],
   etech:[...[0,1,2,3,4].flatMap(ice=>['1','2'].map(ev=>({ice:String(ice),ev}))),{sync:true,ice:'1',ev:'1'},{series:true,ice:'0',ev:'1'}]};

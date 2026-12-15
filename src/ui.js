@@ -29,6 +29,7 @@ function renderPanel(){
   $('read').innerHTML=readList(v).map((r,i)=>`<div class="${r[2]||''}"><small>${r[0]}</small><b id="rd${i}">${r[1]}</b></div>`).join('');
   $('bars').innerHTML=barsList(v).map((b,i)=>`<div><span>${b[0]}</span><i id="bi${i}"></i><em id="be${i}">0%</em></div>`).join('');
   if(m.fam==='step'){sE.min=st.eng.idle;sE.max=st.eng.red;sE.value=Math.round(st.E)}else{$('sVc').value=st.v;$('sThr').value=Math.round(st.thr*100);$('sRpm').max=st.eng.red;$('sRpm').value=st.rpmT||0;$('rpmRow').hidden=!m.rpmTarget;$('holdB').hidden=!m.holdShift;$('lockB').hidden=!m.lockKey}
+  $('holdB').hidden=!(m.holdShift||m.fam==='step');$('holdB').title=m.fam==='step'?'Freeze the next shift halfway, with the old and new clutch both part applied. Press again to let it finish.':'Stop the next shift just before the dog slides in. Only the e-motor drives while the HSG matches engine speed.';
   const c=chartOf(m);$('chartH').textContent=m.fam==='cont'?'What each part does in each mode':'What\'s applied in each position';
   $('chart').innerHTML='<thead><tr><th>'+(m.fam==='cont'&&m.key!=='cvt'?'Mode':'Position')+'</th>'+c.cols.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+c.rows.map(r=>`<tr data-p="${r[0]}">${r.map(x=>`<td>${x==='●'?'<span class="dot" aria-label="applied"></span>':x==='(●)'?'(<span class="dot" aria-label="engine braking only"></span>)':x}</td>`).join('')}</tr>`).join('')+'</tbody>';
   $('steps').innerHTML=m.steps.map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('');$('note').textContent=m.note;$('lede').textContent=m.lede;

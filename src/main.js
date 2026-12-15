@@ -35,4 +35,4 @@ function frame(now){
 }
 setMode(location.hash||'#honda5');
 requestAnimationFrame(frame);
-window.__tx={VL,VR,MODELS,loadModel,setMode,requestShift};
+window.__tx={VL,VR,MODELS,loadModel,setMode,requestShift,sim};

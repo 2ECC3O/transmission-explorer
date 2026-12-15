@@ -44,7 +44,7 @@
       <label class="sl fc" style="margin-top:12px"><span>Road speed <output id="oVc">50 km/h</output></span><input id="sVc" type="range" min="0" max="200" step="1" value="50"></label>
       <label class="sl fc"><span>Throttle <output id="oThr">30%</output></span><input id="sThr" type="range" min="0" max="100" step="1" value="30"></label>
       <label class="sl fc" id="rpmRow" hidden><span>Engine rpm target <output id="oRpm">Auto</output></span><input id="sRpm" type="range" min="0" max="6500" step="50" value="0" title="Used when the engine is not tied to the wheels: Hybrid on the e:HEV, Series on the E-Tech. 0 is Auto."></label>
-      <div class="row2 fc"><button class="btn" id="lockB" title="Freeze what the car is doing now, so road speed and throttle no longer change it">Lock current action</button><button class="btn" id="holdB" hidden title="Stop the next shift just before the dog slides in. Only the e-motor drives while the HSG matches engine speed." aria-pressed="false">Hold shift</button></div>
+      <div class="row2"><button class="btn fc" id="lockB" title="Freeze what the car is doing now, so road speed and throttle no longer change it">Lock current action</button><button class="btn" id="holdB" hidden aria-pressed="false">Hold shift</button></div>
     </section>
     <section class="s2">
       <label class="lbl" for="txL" style="margin-top:0">Left transmission</label><select id="txL"></select>

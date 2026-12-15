@@ -21,7 +21,7 @@ const mix=(a,b,k)=>{const o={};for(const key in a)o[key]=lerp(a[key],b[key]??a[k
 export function sim(v,dt,shDur){
   const st=v.st,m=v.model,eng=st.eng,s=st.shift;
   if(m.fam==='cont'){v.extra.dt=dt;m.update(v,st,dt,S.mode==='compare'?{v:S.roadV,thr:S.throttle==='full'?1:.25}:{v:st.v,thr:st.thr},shDur);return}
-  if(s){s.t+=dt/shDur;const t=Math.min(1,s.t);
+  if(s){s.t+=dt/shDur;if(st.hold&&m.fam==='step')s.t=Math.min(s.t,.5);const t=Math.min(1,s.t);// hold: freeze mid-overlap, both clutches part applied
     for(const e of m.elements){const a=s.p0[e.id]||0,b=m.apply[s.to].includes(e.id)?1:0;st.press[e.id]=b>a?lerp(a,b,ease(clamp((t-.3)/.5,0,1))):lerp(a,b,ease(clamp((t-.05)/.5,0,1)))}
   }else for(const e of m.elements)st.press[e.id]=m.apply[st.pos].includes(e.id)?1:0;
   if(m.selector){const tg=st.pos==='R'?1:isDrive(st.pos)?0:st.sel;st.sel=s?st.sel+(tg-st.sel)*clamp(s.t/.3,0,1):tg}
