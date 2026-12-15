@@ -29,14 +29,13 @@ export function buildEngine(v){
   const main=cyl(.36,13.6,MAT.shaft());crank.add(main);
   spin(v,crank,'E');
   const fly=ringM(2.2,.5,.5,MAT.dark(),48);fly.position.x=7.2;for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,.2),MAT.piston());const h=new THREE.Group();b.position.y=1.9;h.add(b);h.rotation.x=i*TAU/8;fly.add(h)}spin(v,fly,'E');
-  part(v,'block','Cylinders','Each cylinder is a bore with a piston sliding in it. Only the bores the chosen layout uses are shown. V and flat engines put two rows of cylinders at an angle around one crankshaft.',liners,{ex:[0,0,-4]});
-  part(v,'pistons','Pistons','Gas pressure pushes a piston down on its power stroke. The other three strokes use the crankshaft\'s momentum to push the piston back up. The crown glows just after the spark.',pistons,{ex:[0,3.2,0]});
-  part(v,'rods','Connecting rods','Turn the piston\'s straight line into the crank pin\'s circle. The rod swings from side to side, which is why a piston moves faster in the lower half of the stroke than in the upper.',rods,{ex:[0,1.4,0]});
-  part(v,'valves','Valves','Blue is the intake valve, orange the exhaust. Each opens once in every two crank turns: the camshaft turns at half engine speed. Valve lift is drawn exaggerated.',valves,{ex:[0,5,0]});
-  part(v,'crank','Crankshaft','Each crank pin sits at its own angle. Where the pins are set decides the firing order and the gaps between power strokes.',crank,{ex:[0,-3.4,0]});
+  part(v,'block','Cylinders','Each cylinder is a bore with a piston sliding in it. Only the bores the chosen layout uses are shown. V and flat engines put two rows of cylinders at an angle around one crankshaft.',liners,{ex:[0,0,0]});
+  part(v,'pistons','Pistons','Gas pressure pushes a piston down on its power stroke. The other three strokes use the crankshaft\'s momentum to push the piston back up. The crown glows just after the spark.',pistons,{ex:[0,0,0]});
+  part(v,'rods','Connecting rods','Turn the piston\'s straight line into the crank pin\'s circle. The rod swings from side to side, which is why a piston moves faster in the lower half of the stroke than in the upper.',rods,{ex:[0,0,0]});
+  part(v,'valves','Valves','Blue is the intake valve, orange the exhaust. Each opens once in every two crank turns: the camshaft turns at half engine speed. Valve lift is drawn exaggerated.',valves,{ex:[0,0,0]});
+  part(v,'crank','Crankshaft','Each crank pin sits at its own angle. Where the pins are set decides the firing order and the gaps between power strokes.',crank,{ex:[0,-2.4,0]});
   part(v,'flywheel','Flywheel','Stores energy from each power stroke and gives it back during the other strokes, which smooths the torque. More cylinders overlap more power strokes, so they need less flywheel.',fly,{ex:[3,0,0]});
-  v.root.add(fly);v.roots.push({o:fly,base:fly.position.clone(),ex:new THREE.Vector3(3,0,0)});
-  label(v,'pistons','Pistons',new THREE.Vector3(0,4.6,0),[0,3.2,0]);label(v,'crank','Crankshaft',new THREE.Vector3(-5.8,0,0),[0,-3.4,0]);label(v,'flywheel','Flywheel',new THREE.Vector3(7.2,2.3,0),[3,0,0]);label(v,'valves','Valves',new THREE.Vector3(0,6.5,0),[0,5,0]);label(v,'rods','Connecting rods',new THREE.Vector3(0,1.8,1),[0,1.4,0]);
+  label(v,'pistons','Pistons',new THREE.Vector3(0,4.6,0),[0,2.2,0]);label(v,'crank','Crankshaft',new THREE.Vector3(-5.8,0,0),[0,-2.4,0]);label(v,'flywheel','Flywheel',new THREE.Vector3(7.2,2.3,0),[3,0,0]);label(v,'valves','Valves',new THREE.Vector3(0,6.5,0),[0,3.4,0]);label(v,'rods','Connecting rods',new THREE.Vector3(0,1.8,1),[0,1,0]);
   const lay=st=>{const k=NAMES[st.force]||layOf(st.eng)[0];return LAYOUTS[k]?k:'i4'};
   const fireOrder=k=>LAYOUTS[k].c.map(([,,f],i)=>[f,i+1]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('-');
   const info=(v,st)=>{const k=lay(st),Ls=LAYOUTS[k],deg=((v.ang.E||0)*180/Math.PI%720+720)%720;return{k,Ls,deg,n:Ls.c.length}};
@@ -51,10 +50,10 @@ export function buildEngine(v){
         const[x,bank,fire]=d,beta=bank*Math.PI/180,X=(x-(xs-1)/2)*PITCH,ph=(deg-fire),th=ph*Math.PI/180,sn=Math.sin(th),cs=Math.cos(th),py=R*cs+Math.sqrt(L*L-R*R*sn*sn);
         for(const g of s.grp){g.position.x=X;g.rotation.x=beta}
         s.crank.position.x=X;s.crank.rotation.x=(bank*Math.PI/180)-fire*Math.PI/180;
-        s.pis.position.y=py+.45;
-        const cy=R*cs,cz=R*sn;s.rod.children[0].position.set(0,(cy+py)/2,cz/2);s.rod.children[0].rotation.x=Math.atan2(-cz,py-cy);
+        const e=v.expl||0;s.pis.children[0].position.y=py+.45+2.2*e; // the bank rotates the wrapper, so move the mesh inside it
+        const cy=R*cs,cz=R*sn;s.rod.children[0].position.set(0,(cy+py)/2+1*e,cz/2);s.rod.children[0].rotation.x=Math.atan2(-cz,py-cy);
         const pp=(((ph%720)+720)%720),lift=(a,b)=>pp>a&&pp<b?Math.sin((pp-a)/(b-a)*Math.PI):0;
-        s.iv.children[0].position.set(-.35,5.7-lift(360,540)*.5,.0);s.ev.children[0].position.set(.35,5.7-lift(180,360)*.5,0);
+        s.iv.children[0].position.set(-.35,5.7-lift(360,540)*.5+3.4*e,.0);s.ev.children[0].position.set(.35,5.7-lift(180,360)*.5+3.4*e,0);
         s.pm.emissive.setHex(pp<45?0xff5a1a:0);s.pm.emissiveIntensity=pp<45?1-pp/45:0});
       },
     steadyRpm:()=>0,cmpNote:st=>st.modeTxt,ratioText:()=>'–',spec:()=>({}),
