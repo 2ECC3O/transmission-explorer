@@ -65,7 +65,7 @@ export function buildPDK(v){
     flowParts:p=>isDrive(p)?['fly',AP[p][0],odd.includes(p)?'in1':'in2','dg'+p,'g'+p,syncOf(p),'out','pin','ring','axL','axR',...(p==='R'?['ri']:[])]:p==='P'?['fly','park','pawl']:['fly'],flow,
     chart:{cols:['K1','K2','Pre-selected'],rows:Object.fromEntries(['P','R','N','1','2','3','4','5','6','7'].map(p=>[p,[AP[p].includes('K1')?'●':'',AP[p].includes('K2')?'●':'',presel(p).map(g=>g==='R'?'R':g).join(' + ')]]))},
     clutchText:st=>`K1 ${Math.round((st.press.K1||0)*100)}% · K2 ${Math.round((st.press.K2||0)*100)}% · ready: ${presel(st.pos).map(posTag).join(', ')}`,
-    steps:[['Two gearboxes in one','Odd gears sit on the inner input shaft, even gears and reverse on the hollow outer shaft. Each half has its own wet clutch.'],
+    steps:[['Transaxle','Gearbox and differential in one case, behind the rear axle, with the engine hanging out behind it. The bevel pinion turns the drive through 90° to reach the axle. Compare this layout with the others on the Build a car page.'],['Two gearboxes in one','Odd gears sit on the inner input shaft, even gears and reverse on the hollow outer shaft. Each half has its own wet clutch.'],
       ['Pre-selection','While you drive in one gear, the synchroniser for the next gear is already engaged on the other shaft, spinning freely because its clutch is open.'],
       ['The shift itself','K1 releases while K2 applies, in a few hundredths of a second. Drive never stops, which is why PDK shifts feel instant.'],
       ['No torque converter','The car pulls away by slipping the clutch, like a manual done perfectly. Engine and wheels are always mechanically joined in gear.']],

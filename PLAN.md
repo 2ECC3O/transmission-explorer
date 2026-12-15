@@ -1,5 +1,7 @@
 # Plan: engine, differential, transaxle and AWD
 
+Status: all five stages are built (diff, transaxle tags and layouts, engine, AWD page, Build a car page). Not done: a shared transaxle drawing in the 3D models, a heat model, and the low-range gearset drawing in the AWD page (low range is in the car sim only).
+
 Goal: the page already shows the gearbox. Add the parts around it, so a car can be followed from the crankshaft to the tyres.
 
 ## What exists now

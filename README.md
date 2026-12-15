@@ -31,10 +31,18 @@ Open http://localhost:8765/. On Windows, double-click `Launch Transmission Explo
 | ehev | Honda e:HEV (S+ Shift) | continuous |
 | cvt | Belt CVT (7-step mode) | continuous |
 | etech | Renault E-Tech dog box (Symbioz) | continuous |
+| engine | Piston engine: nine layouts, four strokes, firing order, torque ripple | part |
+| diff | Differential: open, limited slip, Torsen, locked | part |
+| awd | AWD centre diff and coupling with a centre locker | part |
+
+**Build a car** (`#car`) is a top view of a whole car. Pick the layout, body style, engine or motor, gearbox, tyres and tyre sizes per axle (stagger), front, centre and rear differentials, lockers and low range, or choose a named system (G-Class, GR-Four, quattro, Subaru, xDrive, 4MATIC, Porsche, 4Motion, e-Four, Honda). Then set the surface, grip at each wheel, corner, slope, altitude and temperature, and watch the torque go to each tyre. It reports acceleration, 0 to 100 km/h, top speed and where the power goes (driveline, air, rolling, slope).
 
 Each model's in-page note says what is published and what is estimated.
 
 ## Controls
+
+Hold shift (step models) freezes a shift halfway, with both clutches part applied.
+
 
 - Drag to orbit, click a part for its description, drag labels to move them.
 - Shift lever, hybrid modes, throttle and road speed sliders, slow motion, shift duration, exploded view, case view.

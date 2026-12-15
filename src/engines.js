@@ -22,3 +22,13 @@ export const ENG={
   etech:[engine({id:'e160',name:'Symbioz E-Tech 160 · 1.8 109 hp + 36 kW e-motor',hp:109,pRpm:5600,nm:172,t0:2000,t1:3800,idle:1000,red:6000,tyre:.347,mKW:36,mNm:205})],
   cvt:[engine({id:'city10',name:'City 1.0 VTEC Turbo · 122 hp',hp:122,pRpm:5500,nm:173,t0:2000,t1:4500,idle:750,red:6200,tyre:.305})]
 };
+
+// Cylinder layout (see LAYOUTS in drivetrain.js) and stroke in mm for each engine. Strokes are approximate.
+export const LAY={k24a1:['i4',99],k24z:['i4',99],t5:['i4',93],t6:['i4',93],d4:['i4',93],t8:['i4',93],b48:['i4',95],phev20:['i4',90],eb35:['v6',87],gt50:['v8',93],j35:['v6',93],c:['f6',76],cs:['f6',76],'2zr':['i4',88],city:['i4',89],e160:['i4',90],city10:['i3',80]};
+const ev=(id,name,kW,nm,red)=>{const o={id,name,hp:kW/.7457,nm,idle:0,red,pRpm:red*.55,tyre:.34,ev:true},base=kW*9549/nm;o.tq=E=>E<=base?nm:E>red?0:kW*9549/E;o.up=red*.9;o.light=red*.7;return o};
+ENG.ev=[ev('ev150','Electric motor · 150 kW, 310 Nm',150,310,14000),ev('ev300','Electric motor · 300 kW, 600 Nm',300,600,16000)];
+LAY.ev150=LAY.ev300=['ev',0];
+// every engine once, for the car page and the engine model
+export const ALLENG=[...new Map(Object.values(ENG).flat().map(e=>[e.id,e])).values()];
+export const layOf=e=>LAY[e.id]||['i4',90];
+ENG.engine=ALLENG.filter(e=>!e.ev);ENG.diff=ENG.awd=[ENG.f10[0]];

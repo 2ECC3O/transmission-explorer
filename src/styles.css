@@ -9,7 +9,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--atf);outline-of
 button,a,label{transition:background-color .15s,color .15s,border-color .15s}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .band{padding-inline:max(5vw,var(--space-3))}
-body:not([data-mode=compare]) .s2,body[data-mode=compare] .s1,body:not([data-fam=step]) .fs,body:not([data-fam=cont]) .fc{display:none!important}
+body:not([data-mode=compare]) .s2,body[data-mode=compare] .s1,body:not([data-mode=car]) .s3,body[data-mode=car] .s1,body[data-mode=car] .s2,body[data-mode=car] .d3,body[data-mode=car] .fs,body[data-mode=car] .fc,body:not([data-fam=step]) .fs,body:not([data-fam=cont]) .fc{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .top{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-block:var(--space-2);border-bottom:2px solid var(--ink)}
 .top h1{font-size:clamp(26px,3vw,38px);font-weight:800;letter-spacing:-.065em}
@@ -113,3 +113,7 @@ table.ch{border-collapse:collapse;width:100%;font-size:14px}
 @media(max-width:800px){.low{grid-template-columns:1fr}}
 
 .flow2d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.tg{display:flex;align-items:center;gap:var(--space-1);min-height:var(--control-min);font-size:14px;cursor:pointer}
+#xs{display:contents}
+#carv{width:100%;height:100%;display:block}
+#stC input[type=range],.s3 input[type=range]{width:100%}

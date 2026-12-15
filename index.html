@@ -11,7 +11,7 @@
 
 <header class="band top">
   <h1>Automatic transmission explorer</h1>
-  <nav class="tabs" aria-label="View"><a href="#explore" id="tabE">Explore one</a><a href="#compare" id="tabC">Side by side</a></nav>
+  <nav class="tabs" aria-label="View"><a href="#explore" id="tabE">Explore one</a><a href="#compare" id="tabC">Side by side</a><a href="#car" id="tabCar">Build a car</a></nav>
   <p id="lede"></p>
 </header>
 
@@ -21,6 +21,8 @@
       <div class="hud"><b class="g">D2</b><span class="n"></span><em class="m s2"></em><small class="e s2"></small></div>
       <div class="info"><button aria-label="Close">×</button><h3></h3><p></p></div>
       <div class="hint">Drag to orbit · drag labels to move them · click a part</div></div>
+    <div class="stage" id="stC" hidden><canvas id="carv" aria-label="Top view of the drivetrain: torque to each wheel"></canvas>
+      <div class="hint">Pick the parts on the right. Thicker red lines carry more torque. Arrows show the pull at each tyre.</div></div>
     <div class="stage" id="stR" hidden><div class="ld">Loading 3D model…</div>
       <div class="hud"><b class="g">D3</b><span class="n"></span><em class="m s2"></em><small class="e s2"></small></div>
       <div class="info"><button aria-label="Close">×</button><h3></h3><p></p></div>
@@ -32,7 +34,7 @@
       <select id="txSel"></select>
       <label class="lbl" for="engSel">Engine</label>
       <select id="engSel"></select>
-      <h2 style="margin-top:12px">Shift lever</h2>
+      <h2 id="levH" style="margin-top:12px">Shift lever</h2>
       <div class="lever" id="lever"></div>
       <div class="lever modes" id="modes"></div>
       <div class="row2"><button class="btn" id="demo">Accelerate</button><button class="btn" id="pause">Pause</button></div>
@@ -44,8 +46,40 @@
       <label class="sl fc" style="margin-top:12px"><span>Road speed <output id="oVc">50 km/h</output></span><input id="sVc" type="range" min="0" max="200" step="1" value="50"></label>
       <label class="sl fc"><span>Throttle <output id="oThr">30%</output></span><input id="sThr" type="range" min="0" max="100" step="1" value="30"></label>
       <label class="sl fc" id="rpmRow" hidden><span>Engine rpm target <output id="oRpm">Auto</output></span><input id="sRpm" type="range" min="0" max="6500" step="50" value="0" title="Used when the engine is not tied to the wheels: Hybrid on the e:HEV, Series on the E-Tech. 0 is Auto."></label>
+      <div id="xs"></div>
       <div class="row2"><button class="btn fc" id="lockB" title="Freeze what the car is doing now, so road speed and throttle no longer change it">Lock current action</button><button class="btn" id="holdB" hidden aria-pressed="false">Hold shift</button></div>
     </section>
+    <section class="s3">
+      <label class="lbl" for="cSys" style="margin-top:0">Named AWD or 4x4 system</label><select id="cSys"></select>
+      <label class="lbl" for="cLay">Layout</label><select id="cLay"></select>
+      <p class="small" id="cLayNote"></p>
+      <label class="lbl" for="cBody">Body style</label><select id="cBody"></select>
+      <label class="lbl" for="cEng">Engine or motor</label><select id="cEng"></select>
+      <label class="lbl" for="cBox">Gearbox</label><select id="cBox"></select>
+      <label class="lbl" for="cTyre">Tyres</label><select id="cTyre"></select>
+      <div class="row2"><label class="lbl" for="cTF">Front size<select id="cTF"></select></label><label class="lbl" for="cTR">Rear size<select id="cTR"></select></label></div>
+      <p class="small">Different front and rear sizes give a staggered setup. The wheel diameter is the number after R.</p>
+      <label class="lbl" for="cCen">Centre system (AWD)</label><select id="cCen"></select>
+      <label class="lbl" for="cDF">Front differential</label><select id="cDF"></select>
+      <label class="lbl" for="cDR">Rear differential</label><select id="cDR"></select>
+      <h2 style="margin-top:12px">Lockers</h2>
+      <div class="tog"><label><input type="checkbox" id="kC"> Lock centre</label><label><input type="checkbox" id="kF"> Lock front diff</label><label><input type="checkbox" id="kR"> Lock rear diff</label><label><input type="checkbox" id="kL"> Low range (2.72:1)</label></div>
+    </section>
+    <section class="s3">
+      <h2>Road</h2>
+      <label class="lbl" for="cSurf" style="margin-top:0">Surface</label><select id="cSurf"></select>
+      <label class="sl" style="margin-top:12px"><span>Grip: FL / FR / RL / RR <output id="cMuO"></output></span></label>
+      <div class="row2"><input type="range" id="cmu0" min="0" max="120" aria-label="Front left grip"><input type="range" id="cmu1" min="0" max="120" aria-label="Front right grip"></div>
+      <div class="row2"><input type="range" id="cmu2" min="0" max="120" aria-label="Rear left grip"><input type="range" id="cmu3" min="0" max="120" aria-label="Rear right grip"></div>
+      <label class="sl" style="margin-top:12px"><span>Throttle <output id="cThrO">100%</output></span><input id="cThr" type="range" min="0" max="100" value="100"></label>
+      <label class="sl"><span>Corner <output id="cTurnO">Straight</output></span><input id="cTurn" type="range" min="0" max="100" value="0"></label>
+      <label class="sl"><span>Slope <output id="cGradeO">0%</output></span><input id="cGrade" type="range" min="0" max="45" value="0"></label>
+      <label class="sl"><span>Altitude <output id="cAltO">0 m</output></span><input id="cAlt" type="range" min="0" max="3500" step="100" value="0"></label>
+      <label class="sl"><span>Air temperature <output id="cTempO">15 °C</output></span><input id="cTemp" type="range" min="-20" max="45" value="15"></label>
+      <label class="lbl" for="cGear">Gear</label><select id="cGear"></select>
+      <div class="row2"><button class="btn" id="cReset">Stop and restart</button><button class="btn" id="pause3">Pause</button></div>
+    </section>
+    <section class="s3"><h2>Live readings</h2><div class="read" id="cread"></div></section>
     <section class="s2">
       <label class="lbl" for="txL" style="margin-top:0">Left transmission</label><select id="txL"></select>
       <label class="lbl" for="engL">Left engine</label><select id="engL"></select>
@@ -80,6 +114,14 @@
   </aside>
 </main>
 
+<section class="band low s3">
+  <div class="wide">
+    <h2>What you are looking at</h2>
+    <p>A top view of the car with the engine, gearbox, differentials and centre system you picked. The red lines carry torque and get thicker as it grows. Each tyre can only push as hard as its grip allows, so a wheel on ice or in the air limits what an open differential can send anywhere. Change a diff, lock one, or change the surface and watch where the torque goes.</p>
+    <p><b>Try this:</b> pick the 4x4 truck, set the surface to Diagonal wheels in the air, and open the throttle. Everything open: the car sits still. Lock the centre and both diffs: it drives off.</p>
+  </div>
+  <p class="note">The car is a quasi-static model: engine torque times the ratio, split by the diffs, limited at each tyre by grip times the load on that tyre, with load moving rearward under acceleration. Drag, rolling resistance and slope are included. Tyre slip, suspension and weight transfer in corners are not. Grip values, the torque split of each centre system and the binding in tight corners are illustrative. Engines and ratios are the ones used in the explorer pages; where an engine is paired with a gearbox it was never sold with, the numbers are still sound but the car is hypothetical. Layout weight distributions are typical of each layout. Body styles set drag, frontal area, mass and centre of gravity height: typical figures, partly estimated. Tyre grip and rolling resistance are typical textbook ranges. Driveline losses are a fixed efficiency per part, not a heat model: oil temperature, brake fade and tyre temperature are not modelled.</p>
+</section>
 <section class="band low s1">
   <div>
     <h2 id="flowH">Power flow</h2>

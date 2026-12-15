@@ -6,12 +6,14 @@ import {requestShift, sim, wheelTorque, nGears, autoGear} from './sim.js';
 import {frameView, updateFlow, flowSig, tagOf} from './visuals.js';
 import {loadModel, VL, VR, VIEWS} from './views.js';
 import {sE, sS, sV, readList, barsList, updateUI, setMode} from './ui.js';
+import {carFrame} from './carui.js';
 
 let last=performance.now(),uiT=0;
 const setBar=(i,val,txt)=>{const el=$('bi'+i),em=$('be'+i);if(el)el.style.setProperty('--w',clamp(val,0,1)*100+'%');if(em)em.textContent=txt??Math.round(val*100)+'%'};
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const shDur=+sS.value;
-  if(!S.paused&&VL.model){
+  if(S.mode==='car')carFrame(dt);
+  else if(!S.paused&&VL.model){
     if(S.mode==='compare'){if(S.cmpDemo){S.roadV=Math.min(200,S.roadV+15/shDur*dt);sV.value=S.roadV;if(S.roadV>=200){S.cmpDemo=false;$('demo2').classList.remove('on')}}VIEWS.forEach(autoGear)}
     else{const v=VL,st=v.st,m=v.model;
       if(m.fam==='cont'){if(st.demo){st.v=Math.min(180,st.v+15/shDur*dt);$('sVc').value=st.v;if(st.v>=180){st.demo=false;$('demo').classList.remove('on')}}}
@@ -21,7 +23,7 @@ function frame(now){
         if(!st.demo&&!st.shift)st.E=+sE.value}}
   }
   for(const v of VIEWS){if(!v.model||v.stage.hidden||!v.W)continue;if(!S.paused)sim(v,dt,shDur);frameView(v,dt);if(flowSig(v)!==v.flowSig){updateFlow(v);if(v===VL&&S.mode==='explore')updateUI()}v.ctl.update();v.renderer.render(v.scene,v.cam);if($('tLB').checked)layoutLabels(v)}
-  uiT+=dt;if(uiT>.1&&VL.model){uiT=0;
+  uiT+=dt;if(uiT>.1&&VL.model&&S.mode!=='car'){uiT=0;
     if(S.mode==='compare'){$('oV').textContent=Math.round(S.roadV)+' km/h';
       const c=VIEWS.map(v=>[tagOf(v),fmt(v.st.E),fmt(v.st.w.D||0),fmt(wheelTorque(v))+' Nm',v.model.fam==='cont'?v.model.cmpNote(v.st):v.model.tc?(v.st.lock>.95?'Locked':'Slipping'):'Clutch '+(v.st.press.K1>.5?'K1':'K2')]);
       $('cmpT').innerHTML=['Gear or mode','Engine rpm','Driveshaft rpm','Wheel torque, full throttle','Note'].map((l,i)=>`<tr><td>${l}</td><td>${c[0][i]}</td><td>${c[1][i]}</td></tr>`).join('');

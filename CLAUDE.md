@@ -28,6 +28,13 @@ Dhipok built this in a claude.ai chat (Dec 2026). That chat's published copy is 
 | cvt | Belt CVT (Honda-style) | cont | modes Auto and 7-step (virtual gears with paddles) |
 | etech | Renault E-Tech dog box (Symbioz) | cont | gear picks Auto, EV1, EV2, E1+M1, E2, E3+M2, E4; dog plus HSG sync sequence |
 
+## Drivetrain pages
+
+- `src/drivetrain.js` is pure physics (no three.js, no DOM). Engine layouts, firing and torque ripple; `splitDiff` (open, limited slip, Torsen, locked from one bias rule); `centreSplit` (centre diffs, couplings, e-axle); `SYSTEMS` (named AWD and 4x4 systems); `BODY`, `TYRES`, rolling radius from a tyre size, air density; `solveDrive` gives each wheel its torque, `stepCar` is the quasi-static car (gears, traction limit per tyre, weight transfer, drag, rolling resistance, slope, driveline efficiency, binding in corners). `tests/drivetrain.mjs` checks it in Node.
+- `src/gearboxes.js` is the gearbox table for the car page. `tests/smoke.mjs` checks it against the live models, so do not edit one without the other.
+- `src/carui.js` is the Build a car page: a 2D canvas top view plus its controls. `src/models/engine.js`, `diff.js` and `awd.js` are three explorer pages (family `cont`). A model can give `sliders` and `toggles`; `ui.js` draws them and keeps the values in `st.x`.
+- Honest limits: grip, torque splits, coupling response and body figures are typical or estimated, not one maker's. Heat is not modelled (oil, tyre and brake temperature). Engine pressure curves are illustrative.
+
 ## Code map
 
 `index.html` is markup only. `src/styles.css` holds the CSS. `src/main.js` is the frame loop and boot. Shared mutable state (mode, throttle, road speed, case view, paused) is the `S` object in `state.js`. `bus.js` is a tiny pub/sub: the sim emits `ui` and `rpm` and `ui.js` listens, so the sim never imports the UI.
@@ -47,7 +54,8 @@ Models still read some controls straight from the DOM (`$('sT')`, `$('tLU')`). T
 
 ## Scenario controls (e:HEV and E-Tech)
 
-The side panel has an engine rpm target slider (0 is Auto; used only when the engine is not tied to the wheels: e:HEV Hybrid, E-Tech Series), a Lock current action button (copies what the car is doing into the forced mode) and, on the E-Tech, a Series mode (engine to HSG to battery, e-motor drives) and a Hold shift toggle (stops the next shift before the dog engages, so only the e-motor fills torque). A model opts in with pmTarget, lockKey(st) and holdShift on its descriptor.
+The side panel has an engine rpm target slider (0 is Auto; used only when the engine is not tied to the wheels: e:HEV Hybrid, E-Tech Series), a Lock current action button (copies what the car is doing into the forced mode) and, on the E-Tech, a Series mode (engine to HSG to battery, e-motor drives) and a Hold shift toggle (stops the next shift before the dog engages, so only the e-motor fills torque). A model opts in with 
+pmTarget, lockKey(st) and holdShift on its descriptor.
 
 ## What is sourced and what is estimated
 

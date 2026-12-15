@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "ratios": "node tools/ratios.mjs",
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/drivetrain.mjs && node tests/smoke.mjs"
   },
   "dependencies": {
     "three": "0.160.0"

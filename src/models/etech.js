@@ -111,7 +111,7 @@ export function buildRenault(v){
       cur:st=>st.series?'Series':st.ice==='0'?(st.ev==='2'?'EV 2':'EV 1'):'ICE '+st.ice},
     spec:eng=>({gears:'4 engine + 2 motor gears (dog box)',spread:(OVR[1]/OVR[4]).toFixed(2)+':1',low:OVR[1].toFixed(1)+':1 (engine 1st)',top:OVR[4].toFixed(2)+':1 (engine 4th)',drop:'none felt (e-motor fills the gap)'}),
     frame(v,st){for(const q of sleeves){const p=q.id==='I2'?(st.dI2||0):(st.dI3??-1);q.rt.o.position.x=q.rt.base.x+q.rt.ex.x*v.expl+p*.24}v.pawl.rotation.x=lerp(.32,0,st.pawl)},
-    steps:[['No clutch, no synchros','Dog clutches are toothed rings that either lock solid or are fully open. They are tiny and nearly frictionless, but they only engage when both sides turn at exactly the same speed.'],
+    steps:[['Transaxle','Gearbox and differential in one case, beside a transverse engine, driving the front wheels. Try the other layouts on the Build a car page.'],['No clutch, no synchros','Dog clutches are toothed rings that either lock solid or are fully open. They are tiny and nearly frictionless, but they only engage when both sides turn at exactly the same speed.'],
       ['The HSG is the synchroniser','The small starter-generator is geared to the engine. Before each shift it speeds the engine up or slows it down to the next gear\'s speed, then the dog slides in.'],
       ['Always pulls away on electricity','There is no clutch to slip, so the engine can\'t start the car moving. The e-motor does, in its 1st gear, and keeps driving during every engine shift.'],
       ['Engine 1st and 3rd borrow motor gears','Only 2nd and 4th are the engine\'s own gears. For 1st and 3rd, dog I1 couples the engine onto the e-motor shaft, so both share the motor\'s 1st or 2nd gear.']],

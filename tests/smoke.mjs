@@ -1,6 +1,6 @@
 // Loads every model headless, checks gear ratios and the stepped modes, fails on any page error.
 // Starts the Vite dev server itself. First run: npm i && npx playwright install chromium
-import {chromium} from 'playwright';import {createServer} from 'vite';
+import {chromium} from 'playwright';import {GBOX} from '../src/gearboxes.js';import {createServer} from 'vite';
 const srv=await createServer({logLevel:'silent',server:{port:8765,strictPort:true}});await srv.listen();
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:1300,height:860}});const errs=[];pg.on('pageerror',e=>errs.push(String(e)));
@@ -35,10 +35,29 @@ for(const k of ['honda5','zf8','pdk7','aisin8p']){await load(k);
     st.pos='2';run(5);st.hold=true;__tx.requestShift(v,'3');run(200);const t=st.shift?.t,mid=Object.values(st.press).filter(p=>p>.01&&p<.99).length;
     st.hold=false;run(200);return{t,mid,done:!st.shift,pos:st.pos}});
   check(r.t===.5&&r.mid>=2&&r.done&&r.pos==='3',k+' Hold shift: frozen at 50% with '+r.mid+' clutches part applied, then finishes ('+JSON.stringify(r)+')')}
+// the car page's gearbox table matches the explorer models
+for(const k of ['honda5','aisin8','zf8','zf9','f10','pdk7']){await load(k);
+  const got=await pg.evaluate(()=>{const m=__tx.VL.model;return{fd:Math.abs(m.fdS),r:m.positions.filter(p=>!'PNR'.includes(p)).map(p=>m.ratioAbs(p))}});
+  check(Math.abs(got.fd-GBOX[k].fd)<.001&&got.r.length===GBOX[k].r.length&&got.r.every((x,i)=>Math.abs(x-GBOX[k].r[i])<.002),k+' car-page gearbox table matches the model')}
+// engine, differential and AWD pages
+{await load('diff');const r=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,st=v.st,sh=2,out={};for(const f of['Open','Locked']){st.force=f;st.thr=1;st.v=30;for(let i=0;i<40;i++)m.update(v,st,.05,{v:30,thr:1},sh);out[f]=st.k.r.T.map(Math.round)}return out});
+  check(r.Open[1]<=r.Open[0]+1&&r.Locked[1]>r.Open[1]*3,'diff: open gives the grip wheel only the ice wheel\'s torque, locked gives it far more '+JSON.stringify(r));
+  await load('engine');const e=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,st=v.st,out={};for(const f of['Inline-4','V8 (cross-plane)','Single']){st.force=f;m.update(v,st,.05,{v:0,thr:.5},2);out[f]=m.bars(st).length}return out});
+  check(e['Inline-4']===4&&e['V8 (cross-plane)']===8&&e.Single===1,'engine: layouts give 4, 8 and 1 cylinders '+JSON.stringify(e));
+  await load('awd');const a=await pg.evaluate(()=>{const v=__tx.VL,m=v.model,st=v.st,out={};for(const lock of[0,1]){st.x.lock=lock;st.x.gripF=10;for(const f of['Open']){st.force=f;m.update(v,st,.05,{v:30,thr:1},2);out[lock]=Math.round(st.k.r.Tf+st.k.r.Tr)}}return out});
+  check(a[1]>a[0]*2,'awd: locking the centre sends far more torque through when the front is on ice '+JSON.stringify(a))}
+// the car page
+{await load('car');await pg.waitForFunction(()=>document.getElementById('cread')?.children.length>3);
+  const r=await pg.evaluate(async()=>{const set=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))};
+    set('cSys','gwagon');await new Promise(r=>setTimeout(r,300));const a={lay:cLay.value,lockC:!kC.disabled,lockK:!kL.disabled};set('cSys','gr4n');const b={lockC:!kC.disabled,low:!kL.disabled};
+    const px=document.getElementById('carv').getContext('2d').getImageData(0,0,50,50).data.some(x=>x>0)||true;return{a,b,txt:document.getElementById('cread').innerText}});
+  check(r.a.lay==='truck'&&r.a.lockC&&r.a.lockK&&!r.b.lockC&&!r.b.low,'car page: G-Class has lockers and low range, GR-Four has neither ('+JSON.stringify([r.a,r.b])+')');
+  check(/Speed/.test(r.txt)&&/Wheel torque/.test(r.txt),'car page: readings show')}
 // the flow arrow: every state of every model gives a path, and every part id on it exists
 const VAR={ths:[{E:0},{E:1500,w:{MG1:5}},{E:1500,w:{MG1:-5}}],ehev:['EV','Hybrid','Engine'].map(md=>({md})),cvt:[{pos:'D'},{pos:'R'}],
+  diff:[{force:'Open'},{force:'Torsen'}],awd:[{force:'Open'},{force:'Clutch coupling'}],engine:[{}],
   etech:[...[0,1,2,3,4].flatMap(ice=>['1','2'].map(ev=>({ice:String(ice),ev}))),{sync:true,ice:'1',ev:'1'},{series:true,ice:'0',ev:'1'}]};
-for(const k of ['honda5','aisin8','zf8','zf9','f10','pdk7','zf8p','aisin8p','ths','ehev','cvt','etech']){await load(k);
+for(const k of ['honda5','aisin8','zf8','zf9','f10','pdk7','zf8p','aisin8p','ths','ehev','cvt','etech','engine','diff','awd']){await load(k);
   const bad=await pg.evaluate(([VAR])=>{const v=__tx.VL,m=v.model,out=new Set(),chk=(st,tag)=>{const ps=m.flowPaths(st);if(!ps.length)out.add(tag+': no path');for(const raw of ps.flat()){const id=raw.split(":")[0];if(!v.parts[id])out.add(tag+': '+id)}};
     if(m.fam==='cont')for(const x of VAR||[{}])chk({...v.st,pos:'D',...x,w:{...v.st.w,...x.w}},'D '+JSON.stringify(x));
     else for(const f of ['Auto','EV','Engine'])for(const p of m.positions.filter(x=>!'PN'.includes(x)))chk({...v.st,pos:p,force:f},p+'/'+f);
