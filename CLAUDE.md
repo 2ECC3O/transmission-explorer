@@ -18,7 +18,7 @@ Dhipok built this in a claude.ai chat (Dec 2026). That chat's published copy is 
 | honda5 | Honda 5-speed (parallel shaft) | step | 2.652 / 1.517 / 1.037 / 0.738 / 0.566, R 2.000 |
 | aisin8 | Aisin TG-81SC (Volvo) 8-speed | step | double-pinion front set plus Ravigneaux; ratios within 0.4% |
 | zf8p | ZF 8P plug-in hybrid | step | 8HP gear train, P2 motor and K0 clutch instead of the converter; modes Auto, EV, Engine; motor and engine are illustrative |
-| aisin8p | Aisin 8-speed PHEV (Volvo T8 layout) | step | TG-81SC unchanged, starter-generator on the engine, motor on a rear e-axle drawn behind; modes Auto, EV, Engine |
+| aisin8p | Aisin 8-speed PHEV (Volvo T8 layout) | step | TG-81SC unchanged, crankshaft-mounted P1 starter-generator (34 kW, published) on the engine, motor on a rear e-axle drawn behind; modes Auto, EV, Engine |
 | zf8 | ZF 8HP | step | `buildPlanetary`; matches published ratios exactly |
 | zf9 | ZF 9HP | step | `buildPlanetary`; dog clutches A and F; final drive 65/15 |
 | f10 | Ford 10R80 | step | `buildPlanetary`, with an `X` intermediate drum shaft (see below) |

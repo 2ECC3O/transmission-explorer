@@ -33,8 +33,8 @@ function rearAxle(v) {
 
 export function buildAisinPHEV(v) {
   const m = buildAisin(v);
-  motorUnit(v, 'isg', 'Starter-generator', 'Starts the engine, charges the battery and adds a little torque. Drawn belt-driven beside the crankshaft; the real mounting may differ.',
-    {c: [3.2, 0], x: -1.9, len: 1.1, R: .85, key: 'ISG', ex: [-2.2, 1.2, 0], lab: 'Starter-generator'});
+  motorUnit(v, 'isg', 'Starter-generator', 'A crankshaft-mounted starter-generator (C-ISG), a P1 motor between the engine and the gearbox. It starts the engine, charges the battery and adds torque: 34 kW and an extra 150 Nm when needed.',
+    {c: [0, 0], x: -3.1, len: 1.1, R: 1.2, key: 'ISG', ex: [-2.4, 0, 0], lab: 'Starter-generator (P1)'});
   rearAxle(v);
   const rear = ['rmotor', 'rred', 'rdiff', 'raL', 'raR'];
   return {
@@ -44,7 +44,7 @@ export function buildAisinPHEV(v) {
     engName: st => st.force === 'EV' ? 'Gearbox input (engine off)' : 'Engine',
     engineOn: st => st.force !== 'EV',
     motorTq: st => st.force === 'Engine' || !isDrive(st.pos) ? 0 : motorNm(st.eng.mKW, st.eng.mNm, Math.abs(st.w.D || 0) * RED) * RED,
-    adjust(st, w) { if (st.force === 'EV') w.E = 0; w.RM = w.D * RED; w.RD = w.D; w.ISG = w.E * 2.6; },
+    adjust(st, w) { if (st.force === 'EV') w.E = 0; w.RM = w.D * RED; w.RD = w.D; w.ISG = w.E; },
     flowParts: (p, st) => !isDrive(p) ? m.flowParts(p, st) : [...(st.force === 'EV' ? [] : m.flowParts(p, st)), ...(st.force === 'Engine' ? [] : rear)],
     flowPaths: st => !isDrive(st.pos) ? [] : [...(st.force === 'EV' ? [] : m.flowPaths(st)), ...(st.force === 'Engine' ? [] : [rear.slice(0, 4), ['rdiff', 'raR']])],
     flowText(st) {
@@ -61,6 +61,6 @@ export function buildAisinPHEV(v) {
       ['Engine and motor drive different axles', 'Together they work as an all-wheel-drive system. Nothing electric has to fit inside the gearbox.'],
       ['Starter-generator', 'A small motor on the engine starts it, charges the battery and fills in torque.'],
     ],
-    note: 'The gearbox is the Aisin TG-81SC as in the Aisin 8-speed model. Volvo\'s T8 plug-in hybrids do pair that gearbox with a starter-generator on the engine and an electric motor on the rear axle. Estimated: the motor sizes (65 kW and 240 Nm at the rear here), the 9.5:1 rear reduction, the starter-generator ratio and the drawing of the rear axle. The engine in the list is illustrative.',
+    note: 'The gearbox is the Aisin TG-81SC as in the Aisin 8-speed model. Volvo\'s T8 plug-in hybrids do pair that gearbox with a crankshaft-mounted starter-generator (34 kW, about 150 Nm extra; a P1 motor) and an electric motor on the rear axle (87 hp, 240 Nm at launch). Estimated: the 9.5:1 rear reduction, the drawing of the rear axle and the starter-generator\'s size. There is no P2 motor in this layout. The engine in the list is illustrative.',
   };
 }
