@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {TAU, lerp, isDrive} from '../util.js';
 import {MAT} from '../render/materials.js';
 import {at, cyl, ringM, polar, meshPhase, ringPhase} from '../render/geometry.js';
-import {part, spin, gear, pack, converter, caseShell, addEx, shaft, axles, pawlAt} from '../render/parts.js';
+import {part, spin, gear, pack, converter, rwdCase, fwdCase, addEx, shaft, axles, pawlAt} from '../render/parts.js';
 import {label} from '../render/view.js';
 import {dogPack, pumpAt, finalDrive, p2Module, motorNm} from './shared.js';
 import {planetarySolver} from '../solver.js';
@@ -44,7 +44,7 @@ function buildPlanetary(v,P){
     label(v,'outshaft','Output to propshaft',at(IN,P.outX+2.2).add(up(.95)),exA(P.outX+2.2));
     gear(v,'park','Park gear','On the output shaft. In P the pawl locks it.',{N:18,r:.8,c:IN,x:P.outX+.5,w:.3,key:'OUT',ex:exA(P.outX+.5)});
     v.pawl=pawlAt(v,new THREE.Vector3(P.outX+.5,-1.25,-1.1),exA(P.outX+.5));
-    caseShell(v,[[IN,1.95]],0,P.outX+.2,{c:IN,x0:-3,x1:0,r:2.85});
+    rwdCase(v,P.outX,P.caseAbout,P.caseLen);
   }else{const CT=[-2.2,-1.6],D=[-4.6,.2],exC=x=>[(x-P.mid)*.5,-1.4,-3],exD=x=>[(x-P.mid)*.4,-3.6,1];
     const td=gear(v,'td','Transfer drive gear','Driven by the output carrier. It passes drive across to the counter shaft.',{N:40,r:1.36,c:IN,x:P.tx,w:.5,key:'OUT',hand:1,ex:exA(P.tx)});
     label(v,'td','Transfer gear',at(IN,P.tx).add(up(-1.4)),exA(P.tx));
@@ -53,7 +53,7 @@ function buildPlanetary(v,P){
     finalDrive(v,CT,D,.25,15,65,'CT',exC,exD);axles(v,D,-3.6,P.inEnd,.25,exD(.25));
     gear(v,'park','Park gear','On the counter shaft. In P the pawl locks it.',{N:18,r:.8,c:CT,x:P.tx+.45,w:.3,key:'CT',hand:-1,ex:exC(P.tx+.45)});
     v.pawl=pawlAt(v,at(CT,P.tx+.45).add(new THREE.Vector3(0,-1.25,-1.1)),exC(P.tx+.45));
-    caseShell(v,[[IN,2.05],[CT,1.75],[D,2.75]],0,P.inEnd-.3,{c:IN,x0:-3,x1:0,r:2.85});
+    fwdCase(v,{main:[[IN,2.05],[CT,1.75]],diff:[D,2.75],bell:{c:IN,x0:-3,x1:0,r:2.85},diffEnd:2.3,x1:P.inEnd-.3},P.caseAbout,P.caseLen);
   }
   const solveP=planetarySolver(P),AP={P:[],N:[]};Object.entries(P.ap).forEach(([k,s])=>AP[k]=[...s]);
   const RAT={};Object.keys(P.ap).forEach(p=>RAT[p]=solveP(AP[p],[['OUT',1]]).IN);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {TAU, clamp, isDrive, fmt} from '../util.js';
 import {MAT} from '../render/materials.js';
 import {at, ringM, polar, meshPhase, ringPhase} from '../render/geometry.js';
-import {part, spin, gear, caseShell, addEx, shaft, axles, pawlAt} from '../render/parts.js';
+import {part, spin, gear, fwdCase, addEx, shaft, axles, pawlAt} from '../render/parts.js';
 import {label} from '../render/view.js';
 import {dist2, toward, motorUnit, finalDrive} from './shared.js';
 import {wheelOf, approach} from './continuous.js';
@@ -34,7 +34,7 @@ export function buildTHS(v){
   finalDrive(v,CT,D,.75,24,77,'CT',exC,exD);axles(v,D,-3.2,6.2,.75,exD(.75));
   gear(v,'park','Park gear','In P the pawl locks it.',{N:18,r:.7,c:CT,x:1.45,w:.3,key:'CT',hand:-1,ex:exC(1.45)});
   v.pawl=pawlAt(v,at(CT,1.45).add(new THREE.Vector3(0,-1.15,-1)),exC(1.45));
-  caseShell(v,[[IN,1.75],[CT,1.55],[D,2.65]],-.6,4.75,{c:IN,x0:-2,x1:-.6,r:2.1});
+  fwdCase(v,{main:[[IN,1.75],[CT,1.55]],diff:[D,2.65],bell:{c:IN,x0:-2,x1:-.6,r:2.1},diffEnd:2.4,x1:4.75},'Its shape follows a typical front-drive transaxle.',{mm:400,src:'an estimate'});
   const FDR=55*77/(54*24);
   const strat=(spd,thr,eng,pos)=>{if(pos!=='D')return 0;const R=wheelOf(spd,eng)*FDR,Emin=Math.max(1000,(78*R-300000)/108);if(thr<.5&&spd<70)return Emin>1000?Emin:0;return clamp(1000+thr*(eng.pRpm-1000),Emin,eng.pRpm)};
   return {key:'ths',fam:'cont',short:'Toyota e-CVT',name:'Toyota Hybrid System e-CVT',cam:[-6,7,17],target:[1.6,-1.2,0],

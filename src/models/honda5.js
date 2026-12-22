@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {lerp, isDrive} from '../util.js';
 import {Mt, MAT} from '../render/materials.js';
 import {at, cyl, ringM, meshPhase} from '../render/geometry.js';
-import {part, spin, gear, pack, converter, caseShell, shaft, axles, pawlAt} from '../render/parts.js';
+import {part, spin, gear, pack, converter, fwdCase, shaft, axles, pawlAt} from '../render/parts.js';
 import {label} from '../render/view.js';
 
 export function buildHonda(v){
@@ -51,7 +51,7 @@ export function buildHonda(v){
     sleeve.position.copy(at(CS.C,6.95));part(v,'sel','Reverse selector',selInfo,sleeve,{ex:exAt('C',7.3)})}
   const sr=v.roots[v.roots.length-1];
   label(v,'sel','Reverse selector',at(CS.C,7.3).add(up(-.9)),exAt('C',7.3));
-  caseShell(v,[[CS.C,2.75],[CS.M,2.35],[CS.S,1.95],[CS.I,1.95],[CS.D,3.15],[CS.RI,1.2]],.3,10.9,{c:CS.M,x0:-2.7,x1:.2,r:3.05});
+  fwdCase(v,{main:[[CS.C,2.75],[CS.M,2.35],[CS.S,1.95],[CS.I,1.95],[CS.RI,1.2]],diff:[CS.D,3.15],bell:{c:CS.M,x0:-2.7,x1:.3,r:3.05},diffEnd:2.8,x1:10.9},'Its shape follows a typical front-drive transaxle.',{mm:390,src:'an estimate'});
 
   const RC={P:0,N:0,R:16/32,1:-23/61,2:-29/44,3:-27/28,4:-42/31,5:-53/30};   // countershaft ÷ mainshaft
   const solve=(pos,out,T,sel)=>{const w={};let M,C;if(!isDrive(pos)){M=T;C=0}else{C=out;M=C/RC[pos]}

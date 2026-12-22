@@ -40,7 +40,9 @@ export function buildPDK(v){
   label(v,'axL','Rear driveshaft',new THREE.Vector3(-0.95,O[0]+.3,-4.2),[fdEx[0],fdEx[1],-1.2]);
   gear(v,'park','Park gear','On the output shaft. In P the pawl locks it.',{N:18,r:.8,c:O,x:8.8,w:.3,key:'O',ex:exO(8.8)});
   v.pawl=pawlAt(v,at(O,8.8).add(new THREE.Vector3(0,-1.2,-1)),exO(8.8));
-  caseShell(v,[[IN,1.95],[O,2.75]],-1.5,9.4,{c:IN,x0:-2.3,x1:-1.5,r:2.35});
+  {const s=(x,a,b)=>[x,[[IN,a],[O,b]]];
+    const g=caseShell(v,[s(-2.3,2.55,1.7),s(-1.9,2.55,1.7),s(-1.1,2.15,2.75),s(5.4,2.05,2.75),s(6.9,2.15,2.1),s(8.6,2.05,1.7),s(9.4,1.4,1.2)],{real:{mm:650,ref:[450,7.6],src:'an estimate'},flanges:[0,2,4],about:'Its shape follows a rear transaxle: clutch bell, differential with a side cover for each half-shaft, then a long case that steps down to the end cover. '});
+    for(const z of[-2.55,1.35]){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.7,40,1,true).rotateX(Math.PI/2),v.caseM);c.position.set(-.95,O[0],z);c.userData.part='case';g.add(c);v.parts.case.meshes.push(c)}}
   const presel=p=>p==='P'?['1','R']:p==='N'?['1','2']:p==='R'?['R','1']:[p,String(+p<7?+p+1:6)];
   const fd=()=>v.st?.eng.fd||3.44;
   const solve=(pos,out,T)=>{const G=presel(pos),go=G.find(g=>odd.includes(g)),ge=G.find(g=>ev.includes(g)),w={O:out};

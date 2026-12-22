@@ -1,5 +1,5 @@
 // zf9 gearset data: tooth counts, shift elements, clutch table and text. No three.js, so tools can import it.
-export const spec = {key:'zf9',short:'ZF 9HP',name:'ZF 9HP 9-speed automatic',mid:5,inEnd:9.6,out:'fwd',tx:.95,cam:[-7,8,21],target:[4.8,-1,0],
+export const spec = {key:'zf9',short:'ZF 9HP',name:'ZF 9HP 9-speed automatic',mid:5,inEnd:9.6,out:'fwd',caseAbout:'Its shape follows a front-drive transaxle.',caseLen:{mm:367,src:'one site lists 367 mm'},tx:.95,cam:[-7,8,21],target:[4.8,-1,0],
   lede:'ZF\'s transverse 9-speed for front-wheel-drive cars, used by Honda (Pilot, Passport, Odyssey), Jeep, Land Rover, Nissan and others. Four planetary gearsets, four friction elements and two dog clutches.',
   inDesc:'Clutches B, E and F connect it to sun 1, to carrier 3 / ring 4, and to ring 1 / sun 2.',
   members:['IN','S1','R1S2','C12R3','R2','S34','C3R4','OUT'],

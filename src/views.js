@@ -11,7 +11,7 @@ function resetView(v){
   v.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(mm=>mm.dispose())}});
   v.scene.remove(v.root);v.root=new THREE.Group();v.scene.add(v.root);
   v.anchors.forEach(a=>{a.el.remove();a.ln.remove();a.dot.remove()});
-  Object.assign(v,{parts:{},spins:[],anchors:[],roots:[],packs:{},dogs:{},sub:[],plates:[],ang:{},extra:{},case:null,arrow:null,caseM:null,tcAxisZ:undefined,pawl:null});
+  Object.assign(v,{parts:{},spins:[],anchors:[],roots:[],packs:{},dogs:{},sub:[],plates:[],ang:{},extra:{},case:null,arrow:null,caseM:null,tcAxisZ:undefined,fit:undefined,real:null,pawl:null});
   v.stage.querySelector('.info').style.display='none';
 }
 export function loadModel(v,key,engId){

@@ -70,6 +70,8 @@ export function applyCase(v){
   applyExplode(v);
 }
 export function applyExplode(v){
-  const e=v.expl;for(const r of v.roots)r.o.position.copy(r.base).addScaledVector(r.ex,e);for(const a of v.anchors)a.cur.copy(a.base).addScaledVector(a.ex,e);
+  const e=v.expl;for(const r of v.roots)r.o.position.copy(r.base).addScaledVector(r.ex,e);
+  const s=THREE.MathUtils.lerp(v.fit??1,1,e);v.root.scale.x=s;v.root.position.x=v.center.x*(1-s); // true length assembled, spread out when exploded
+  for(const a of v.anchors){a.cur.copy(a.base).addScaledVector(a.ex,e);a.cur.x=v.root.position.x+a.cur.x*s}
   if(v.tcAxisZ!==undefined)v.clipTC.constant=v.tcAxisZ+v.tcExZ*e;if(v.case)v.case.visible=S.caseMode!=='off'&&e<.35;
 }

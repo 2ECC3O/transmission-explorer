@@ -25,8 +25,11 @@ Dhipok built this in a claude.ai chat (Dec 2026). That chat's published copy is 
 | pdk7 | Porsche 7-speed PDK | step | twin clutch, no converter; transaxle, so the output turns 90° to the axle (correct, not a bug) |
 | ths | Toyota e-CVT (Prius P410) | cont | power-split planetary; no gears to shift |
 | ehev | Honda e:HEV | cont | modes Auto, EV, Hybrid, Engine and S+ Shift (8 virtual gears with paddles) |
+| ehev2 | Honda e:HEV, two engine gears | cont | `buildEHEV` with a second, lower lock-up clutch (CR-V 2023 on); low ratio estimated |
 | cvt | Belt CVT (Honda-style) | cont | modes Auto and 7-step (virtual gears with paddles) |
 | etech | Renault E-Tech dog box (Symbioz) | cont | gear picks Auto, EV1, EV2, E1+M1, E2, E3+M2, E4; dog plus HSG sync sequence |
+
+Each model's car list is `ENG` in `src/engines.js` (add a `LAY` entry for each new id). A car changes engine, motor, tyre and, on rear-drive planetary boxes and the PDK, final drive. Gear ratios stay the model's. The figures for the added cars are approximate, from memory of published specs except the e:HEV ones, which were spot-checked.
 
 ## Drivetrain pages
 
@@ -61,6 +64,7 @@ pmTarget, lockKey(st) and holdShift on its descriptor.
 
 ## What is sourced and what is estimated
 
+- **Cases.** `caseShell` in `parts.js` lofts a housing through cross-sections; `rwdCase` and `fwdCase` are the two layouts. Only the 10R80 has a listed full size (707 x 449 x 445 mm, a parts seller). The 8HP case length (about 600 mm, owners) and 9HP length (367 mm, one site) are loose. All other sizes are estimates. Each case takes a target length in mm (`caseLen` in specs, the last argument of `fwdCase`): assembled, `applyExplode` scales the model along x to that length (`v.fit`) and relaxes to 1 as it explodes. 8HP length 668-684 mm is from community references.
 - **ZF 8P.** Published: ZF's hybrid 8-speed puts a motor and a disconnect clutch in the housing where the converter was, on the 8HP gear train. Estimated: motor size (83 kW, 265 Nm), the drawn stack of flywheel, K0 and motor, and the mode strategy. The engine is not a specific car.
 - **Aisin PHEV.** The gearbox is the TG-81SC as in aisin8. The Volvo T8 layout (starter-generator on the engine, motor on the rear axle) is the published idea. Estimated: motor sizes, the 9.5:1 rear reduction, the starter-generator ratio and the rear axle drawing.
 

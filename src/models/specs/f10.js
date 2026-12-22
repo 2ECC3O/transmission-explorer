@@ -1,5 +1,5 @@
 // f10 gearset data: tooth counts, shift elements, clutch table and text. No three.js, so tools can import it.
-export const spec = {key:'f10',short:'Ford 10R80',name:'Ford 10R80 10-speed automatic',mid:5,inEnd:9.2,out:'rwd',outX:9.0,fd:3.55,cam:[-6,8,22],target:[5,0,0],
+export const spec = {key:'f10',short:'Ford 10R80',name:'Ford 10R80 10-speed automatic',mid:5,inEnd:9.2,out:'rwd',caseAbout:'The shape follows the 10R80.',caseLen:{mm:707,src:'a parts seller lists 707 mm'},outX:9.0,fd:3.55,cam:[-6,8,22],target:[5,0,0],
   lede:'Ford\'s 10-speed for rear-drive trucks and cars (F-150, Mustang, Ranger, Expedition), co-developed with GM. Four simple planetary gearsets and six shift elements, with four applied in every gear, plus an intermediate shaft that touches only clutches.',
   inDesc:'It drives carrier 2 directly, and ring 3 / sun 4 through clutch E.',
   members:['IN','S12','R1','C1R4','R2S3','C3','R3S4','OUT','X'],

@@ -51,19 +51,42 @@ export function converter(v,c,x,R,ex,exAx){
   v.tcAxisZ=c[1];v.tcExZ=ex[2];
   for(const id of['cover','impeller'])v.parts[id].meshes.forEach(m=>{m.material.clippingPlanes=[v.clipTC]});
 }
-export function caseShell(v,circles,x0,x1,bell){
+// The case is lofted through cross-sections [x, [[centre, radius], ...]]. Each section is the outline round its circles.
+const N=96;
+const ring=([x,circles])=>Array.from({length:N},(_,i)=>{const a=i/N*TAU,cy=Math.cos(a),cz=Math.sin(a);
+  const[c,r]=circles.reduce((b,q)=>q[0][0]*cy+q[0][1]*cz+q[1]>b[0][0]*cy+b[0][1]*cz+b[1]?q:b);
+  return new THREE.Vector3(x,c[0]+r*cy,c[1]+r*cz)});
+export function caseShell(v,sections,{about='',flanges=[],sump,real}={}){
+  // real: {mm, ref:[mm, units], span:[x0,x1], src}. Assembled, the model is squeezed along the shafts to this length (applyExplode).
+  if(real){const{mm,ref,span=[sections[0][0],sections[sections.length-1][0]],src}=real;v.fit=mm*ref[1]/ref[0]/(span[1]-span[0]);v.real={mm,unitsPerMm:ref[1]/ref[0],span};
+    about+=` Assembled, it is drawn about ${mm} mm long (${src}); exploding it spreads the parts out.`}
   const g=new THREE.Group(),m=v.caseM=new THREE.MeshStandardMaterial({color:0xb7bcc0,metalness:.55,roughness:.6,side:THREE.DoubleSide});
-  const pts=[];circles.forEach(([c,r])=>{for(let i=0;i<40;i++){const a=i/40*TAU;pts.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)])}});
-  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
-  const lo=[],hi=[];for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
-  for(const p of pts.slice().reverse()){while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
-  const hull=lo.slice(0,-1).concat(hi.slice(0,-1));
-  const body=new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(hull.map(([y,z])=>new THREE.Vector2(-z,y))),{depth:x1-x0,bevelEnabled:true,bevelSize:.15,bevelThickness:.15,bevelSegments:2,curveSegments:4}).rotateY(Math.PI/2),m);body.position.x=x0;g.add(body);
-  const bl=new THREE.Mesh(new THREE.CylinderGeometry(bell.r+.2,bell.r,bell.x1-bell.x0,56,1,true).rotateZ(Math.PI/2),m);bl.position.copy(at(bell.c,(bell.x0+bell.x1)/2));g.add(bl);
-  const fl=new THREE.Mesh(new THREE.TorusGeometry(bell.r+.25,.14,8,56).rotateY(Math.PI/2),m);fl.position.copy(at(bell.c,bell.x0));g.add(fl);
-  hull.filter((_,i)=>i%Math.max(1,Math.floor(hull.length/14))===0).forEach(([y,z])=>{for(const x of[x0,x1+.3]){const b=cyl(.17,.3,m,10);b.position.set(x,y*1.04,z*1.04);g.add(b)}});
-  const yMin=Math.min(...hull.map(p=>p[0]));for(let i=0;i<5;i++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.18,.5,5),m);rib.position.set(x0+1+i*(x1-x0-2)/4,yMin-.1,0);g.add(rib)}
-  v.case=g;part(v,'case','Transmission case','The aluminium housing holds the shaft bearings and the ATF, with the converter bell housing at the engine end. The hydraulic valve body bolts to it (not shown).',g,{ex:[0,9,-6]});
+  const rings=sections.map(ring),add=(geo)=>{const o=new THREE.Mesh(geo,m);g.add(o);return o};
+  const surf=(pts,idx)=>{const geo=new THREE.BufferGeometry().setFromPoints(pts);geo.setIndex(idx);geo.computeVertexNormals();add(geo)};
+  const seq=[...Array(N).keys()];
+  rings.slice(1).forEach((r,k)=>surf([...rings[k],...r],seq.flatMap(i=>{const j=(i+1)%N;return[i,j,N+i,j,N+j,N+i]})));
+  const last=rings[rings.length-1],mid=last.reduce((s,p)=>s.add(p),new THREE.Vector3()).divideScalar(N);
+  surf([...last,mid],seq.flatMap(i=>[i,(i+1)%N,N])); // closed at the far end, open at the engine end
+  const tube=(pts,r,closed)=>{const c=new THREE.CurvePath();for(let i=0;i<pts.length-(closed?0:1);i++)c.add(new THREE.LineCurve3(pts[i],pts[(i+1)%pts.length]));add(new THREE.TubeGeometry(c,closed?N*2:pts.length*8,r,8,closed))};
+  flanges.forEach(k=>{tube(rings[k],.13,true);for(let i=0;i<N;i+=8){const b=cyl(.17,.45,m,10);b.position.copy(rings[k][i]);g.add(b)}});
+  for(let i=6;i<N;i+=12)tube(rings.slice(1,-1).map(r=>r[i]),.07,false); // cast ribs
+  if(sump){const[x0,x1,y,w]=sump,p=add(new THREE.BoxGeometry(x1-x0,.65,w));p.position.set((x0+x1)/2,y,0);
+    const lip=add(new THREE.BoxGeometry(x1-x0+.35,.12,w+.35));lip.position.set((x0+x1)/2,y+.33,0)}
+  v.case=g;part(v,'case','Transmission case','The aluminium housing holds the shaft bearings and the ATF, with the bell housing at the engine end. '+about,g,{ex:[0,9,-6]});
+  return g;
+}
+// Longitudinal (rear-drive) case: wide bell, stepped barrel, narrow tail housing, flat oil pan underneath.
+export function rwdCase(v,outX,about,len){
+  const c=[0,0],s=(x,r)=>[x,[[c,r]]];
+  caseShell(v,[s(-3,3.85),s(-2.3,3.8),s(-.4,3.05),s(.5,2.45),s(3.5,2.35),s(outX-2.2,2.15),s(outX-.2,1.85),s(outX+.6,1.75),s(outX+1.9,.95)],
+    {about,flanges:[0,3,6],real:{...len,ref:[449,7.7],span:[-3,outX+2.48]},sump:[.7,outX-1.4,-2.55,3.3]});
+}
+// Transverse (front-drive) transaxle: bell and differential bulge at the engine end, stepping down to the end cover.
+export function fwdCase(v,{main,diff,bell,diffEnd,x1},about,len){
+  // 197 mm input-to-differential distance (published for the 9HP, assumed for the others) sets the scale
+  const ref=[197,Math.hypot(bell.c[0]-diff[0][0],bell.c[1]-diff[0][1])];
+  const all=[...main,diff],face=[[bell.c,bell.r+.2],[diff[0],diff[1]*.85]],end=main.map(([c,r])=>[c,r*.8]);
+  caseShell(v,[[bell.x0,face],[bell.x0+.3,face],[bell.x1,all],[diffEnd,all],[diffEnd+1,main],[x1-.6,main],[x1,end]],{about,flanges:[0,2,5],real:{...len,ref}});
 }
 export const addEx=(v,o,dx)=>{const r=v.roots.find(q=>q.o===o);if(r)r.ex.x+=dx};
 export function shaft(v,id,name,info,c,x0,x1,r,key,ex,lab){

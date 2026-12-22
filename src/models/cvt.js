@@ -3,7 +3,7 @@ import {S} from '../state.js';
 import {$, TAU, clamp, lerp, ORD, isDrive, fmt, slow} from '../util.js';
 import {Mt, MAT} from '../render/materials.js';
 import {at, ringM, polar, meshPhase, ringPhase} from '../render/geometry.js';
-import {part, spin, gear, pack, converter, caseShell, addEx, shaft, axles, pawlAt} from '../render/parts.js';
+import {part, spin, gear, pack, converter, fwdCase, addEx, shaft, axles, pawlAt} from '../render/parts.js';
 import {label} from '../render/view.js';
 import {vGear, wheelOf, approach, pumpPress} from './continuous.js';
 import {toward, pumpAt, finalDrive} from './shared.js';
@@ -41,7 +41,7 @@ export function buildCVT(v){
   finalDrive(v,IM,D,1.4,14,70,'IM',exD,exD);axles(v,D,-3,5.5,1.4,exD(1.4));
   gear(v,'park','Park gear','On the secondary shaft. In P the pawl locks it.',{N:18,r:.7,c:SA,x:1.6,w:.3,key:'P2',ex:exA(1.6)});
   v.pawl=pawlAt(v,at(SA,1.6).add(new THREE.Vector3(0,-1.1,-1)),exA(1.6));
-  caseShell(v,[[IN,1.75],[SA,1.6],[IM,1.1],[D,2.75]],0,4.4,{c:IN,x0:-3,x1:0,r:2.7});
+  fwdCase(v,{main:[[IN,1.75],[SA,1.6],[IM,1.1]],diff:[D,2.75],bell:{c:IN,x0:-3,x1:0,r:2.7},diffEnd:2.6,x1:4.4},'Its shape follows a typical front-drive transaxle.',{mm:370,src:'an estimate'});
   const path=(ra,rb)=>{const d=2.4,ph=Math.asin(clamp((ra-rb)/d,-.99,.99)),L1=ra*(Math.PI+2*ph),L2=d*Math.cos(ph),L3=rb*(Math.PI-2*ph),L=L1+2*L2+L3;
     return {L,at(s){s=((s%L)+L)%L;if(s<L1){const a=-ph+s/ra;return[ra*Math.sin(a),ra*Math.cos(a)*-1,a]}s-=L1;
       if(s<L2){const p0=[ra*Math.sin(Math.PI+ph),-ra*Math.cos(Math.PI+ph)],p1=[-d+rb*Math.sin(Math.PI+ph),-rb*Math.cos(Math.PI+ph)];const t=s/L2;return[lerp(p0[0],p1[0],t),lerp(p0[1],p1[1],t),Math.PI+ph]}s-=L2;

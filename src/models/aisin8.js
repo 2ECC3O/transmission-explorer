@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {TAU, lerp, isDrive} from '../util.js';
 import {MAT} from '../render/materials.js';
 import {at, ringM, polar, meshPhase, ringPhase} from '../render/geometry.js';
-import {part, spin, gear, pack, converter, caseShell, addEx, shaft, axles, pawlAt} from '../render/parts.js';
+import {part, spin, gear, pack, converter, fwdCase, addEx, shaft, axles, pawlAt} from '../render/parts.js';
 import {label} from '../render/view.js';
 import {gauss} from '../solver.js';
 
@@ -83,7 +83,7 @@ export function buildAisin(v){
   axles(v,D,-3.4,9.6,.75,exD(.75));
   gear(v,'park','Park gear','On the counter shaft. In P the pawl locks it, and with it the wheels.',{N:18,r:.8,c:CT,x:2.2,w:.35,key:'CT',hand:-1,ex:exC(2.2)});
   v.pawl=pawlAt(v,at(CT,2.2).add(new THREE.Vector3(0,-1.25,-1.1)),[(2.2-2)*.4,-1.8,-3]);
-  caseShell(v,[[IN,2.4],[CT,1.75],[D,2.75]],0,8.6,{c:IN,x0:-3,x1:0,r:2.85});
+  fwdCase(v,{main:[[IN,2.4],[CT,1.75]],diff:[D,2.75],bell:{c:IN,x0:-3,x1:0,r:2.85},diffEnd:2.8,x1:8.6},'Its shape follows a typical front-drive transaxle.',{mm:370,src:'an estimate; the 6-speed before it is listed at 358 mm'});
 
   // kinematics: unknowns I F S3 S2 C R
   const EL={C1:[[2,1],[1,-1]],C2:[[4,1],[0,-1]],C3:[[3,1],[1,-1]],C4:[[3,1],[0,-1]],B1:[[3,1]],B2:[[4,1]],F1:[[4,1]]};

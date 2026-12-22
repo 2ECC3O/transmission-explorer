@@ -3,7 +3,7 @@ import {S} from '../state.js';
 import {TAU, lerp, clamp, isDrive, fmt} from '../util.js';
 import {MAT} from '../render/materials.js';
 import {at, ringM, meshPhase} from '../render/geometry.js';
-import {part, spin, gear, caseShell, shaft, axles, pawlAt} from '../render/parts.js';
+import {part, spin, gear, fwdCase, shaft, axles, pawlAt} from '../render/parts.js';
 import {label} from '../render/view.js';
 import {dist2, toward, dogPack, motorUnit, finalDrive} from './shared.js';
 import {wheelOf, approach} from './continuous.js';
@@ -45,7 +45,7 @@ export function buildRenault(v){
   finalDrive(v,O,D,-.5,FDN[0],FDN[1],'O',exO,exD);axles(v,D,-3.4,5.5,-.5,exD(-.5));
   gear(v,'park','Park gear','In P the pawl locks it.',{N:18,r:.7,c:O,x:-1.0,w:.25,key:'O',hand:1,ex:exO(-1.0)});
   v.pawl=pawlAt(v,at(O,-1.0).add(new THREE.Vector3(0,-1.1,-1)),exO(-1.0));
-  caseShell(v,[[E0,1.9],[O,2.5],[MA,1.35],[HA,1.05],[D,2.6]],-1.25,7.4,{c:E0,x0:-2,x1:-.9,r:2.1});
+  fwdCase(v,{main:[[E0,1.9],[O,2.5],[MA,1.35],[HA,1.05]],diff:[D,2.6],bell:{c:E0,x0:-2,x1:-.9,r:2.1},diffEnd:1.4,x1:7.4},'Its shape follows a typical front-drive transaxle.',{mm:380,src:'an estimate'});
   const rE1=E1.r,rE2=E2.r,rI2=I2.r,rI4=I4.r,kH=eh.r;
   const OVR={1:c*rE1*FD,2:rI2*FD,3:c*rE2*FD,4:rI4*FD},EVR={1:rE1*FD,2:rE2*FD};
   const pick=(spd,thr,eng)=>{if(spd<1)return{ev:'1',ice:'0'};const w=wheelOf(spd,eng),ev=spd<70?'1':'2';if(thr<.5&&spd<50)return{ev,ice:'0'};

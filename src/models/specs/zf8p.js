@@ -3,6 +3,7 @@ import {spec as zf8} from './zf8.js';
 export const spec = {
   ...zf8,
   key: 'zf8p', short: 'ZF 8P hybrid', name: 'ZF 8P plug-in hybrid 8-speed', hybrid: true,
+  caseAbout:'Shape follows the hybrid 8HP, which keeps the 8HP housing layout.',caseLen:{mm:672,src:'assumed to match the 8HP'},
   lede: 'The 8HP gear train with an electric motor built into the housing in place of the torque converter. A K0 clutch connects or disconnects the engine, so the car can drive on electricity alone or on both power sources. Pick a mode to see the arrow change.',
   inDesc: 'The motor rotor is fixed to it. It drives carrier 2 directly, and gearset 3\'s ring and gearset 4\'s sun through clutch C.',
   steps: [

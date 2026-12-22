@@ -1,5 +1,5 @@
 // zf8 gearset data: tooth counts, shift elements, clutch table and text. No three.js, so tools can import it.
-export const spec = {key:'zf8',short:'ZF 8HP',name:'ZF 8HP 8-speed automatic',mid:4.5,inEnd:8.6,out:'rwd',outX:8.4,fd:2.81,cam:[-6,8,21],target:[4.6,0,0],
+export const spec = {key:'zf8',short:'ZF 8HP',name:'ZF 8HP 8-speed automatic',mid:4.5,inEnd:8.6,out:'rwd',caseAbout:'The shape follows the real 8HP: wide bell, stepped barrel, tail housing and oil pan.',caseLen:{mm:672,src:'community references give 668 to 684 mm'},outX:8.4,fd:2.81,cam:[-6,8,21],target:[4.6,0,0],
   lede:'ZF\'s longitudinal 8-speed, used by BMW, Audi, Jaguar Land Rover, Stellantis and others. Four simple planetary gearsets and five shift elements; every gear applies three of them, so only two are open and dragging at any time.',
   inDesc:'It drives carrier 2 directly, and gearset 3\'s ring and gearset 4\'s sun through clutch C.',
   members:['IN','S12','R1','C1R4','R2S3','R3S4','C3','OUT'],
